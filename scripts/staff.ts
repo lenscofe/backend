@@ -11,6 +11,7 @@
  * with the staff member. Removing a user also ends all their sessions.
  */
 import "../src/config/load-dotenv";
+import { dbSsl } from "../src/config/db-ssl";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
@@ -20,7 +21,7 @@ import * as schema from "../src/db/schema";
 
 const client = postgres(process.env.DATABASE_URL!, {
   max: 1,
-  ssl: process.env.DATABASE_SSL === "require" ? "require" : undefined,
+  ssl: dbSsl(),
 });
 const db = drizzle(client, { schema, casing: "snake_case" });
 

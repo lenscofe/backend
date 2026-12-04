@@ -38,7 +38,7 @@ Each repo becomes its own AletCloud **app**. AletCloud builds the repo's Dockerf
    WEB_REVALIDATE_URL=https://lenscofeweb.app.aletcloud.com/api/revalidate
    BETTER_AUTH_SECRET=<openssl rand -base64 32>
    REVALIDATE_SECRET=<openssl rand -hex 24>     # the website needs the same value
-   DATABASE_SSL=require
+   DATABASE_SSL=prefer                          # TLS when the database offers it
    DATABASE_POOL_MAX=5                          # the Solo database allows 10 connections
    SEED_ON_START=true                           # first deploy only, see step 4
    SEED_ADMIN_EMAIL=<owner's email>
@@ -102,8 +102,8 @@ App hosting has no shell, so run the staff tool from your computer against the d
 1. In the database settings, turn on **public access**, and copy the external connection string.
 2. In the backend folder, run:
    ```bash
-   DATABASE_URL='<external connection string>' DATABASE_SSL=require npm run staff -- reset-password <owner email>
-   DATABASE_URL='<external connection string>' DATABASE_SSL=require npm run staff -- add hana@example.com "Hana Bekele"
+   DATABASE_URL='<external connection string>' DATABASE_SSL=prefer npm run staff -- reset-password <owner email>
+   DATABASE_URL='<external connection string>' DATABASE_SSL=prefer npm run staff -- add hana@example.com "Hana Bekele"
    ```
 3. Turn public access off again.
 
@@ -136,7 +136,7 @@ With your own domain, use `lenscoffee.et` for the website and `api.`, `admin.` a
 | Symptom | Likely cause |
 |---|---|
 | API log: `Invalid environment variables` | A variable from step 2 is missing; the log names it |
-| API log: connection or TLS errors | Try `DATABASE_SSL=prefer`, or check the database is linked |
+| API log: connection or TLS errors | Check the database is linked; `DATABASE_SSL=prefer` falls back to a plain connection inside AletCloud's network |
 | `too many connections` | Lower `DATABASE_POOL_MAX`, or move to the Pro database |
 | Website says "We'll be right back" | The API is down, or `API_URL` is wrong |
 | Admin login works but the next page asks you to sign in again | `ADMIN_URL` on the API doesn't match the admin's real address |

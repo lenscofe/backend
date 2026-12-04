@@ -4,6 +4,7 @@
  *   node dist/scripts/migrate.js  (production container)
  */
 import "../src/config/load-dotenv";
+import { dbSsl } from "../src/config/db-ssl";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -20,7 +21,7 @@ const migrationsFolder = fileURLToPath(
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  const ssl = process.env.DATABASE_SSL === "require" ? "require" : undefined;
+  const ssl = dbSsl();
   const client = postgres(url, { max: 1, ssl, onnotice: () => {} });
   try {
     await migrate(drizzle(client), { migrationsFolder });
