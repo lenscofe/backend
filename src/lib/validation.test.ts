@@ -42,6 +42,20 @@ describe("checkoutSchema", () => {
     expect(r.success).toBe(false);
   });
 
+  it("accepts short Addis area names as a delivery address", () => {
+    for (const a of ["Asko", "CMC", "Bole"]) {
+      expect(checkoutSchema.safeParse({ ...base, fulfillment: "delivery", deliveryAddress: a }).success).toBe(
+        true,
+      );
+    }
+  });
+
+  it("explains an address that is too short instead of saying it is missing", () => {
+    const r = checkoutSchema.safeParse({ ...base, fulfillment: "delivery", deliveryAddress: "B" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toMatch(/area or a landmark/);
+  });
+
   it("accepts pickup without an address and normalizes the phone", () => {
     const r = checkoutSchema.parse({ ...base, fulfillment: "pickup" });
     expect(r.phone).toBe("+251911223344");

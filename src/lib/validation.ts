@@ -29,11 +29,15 @@ export const checkoutSchema = z
     items: z.array(cartLineSchema).min(1, "Your bag is empty").max(30),
   })
   .superRefine((v, ctx) => {
-    if (v.fulfillment === "delivery" && (!v.deliveryAddress || v.deliveryAddress.length < 5)) {
+    if (v.fulfillment !== "delivery") return;
+    // Short area names are real Addis addresses (CMC, Bole, Asko); staff call to confirm details.
+    if (!v.deliveryAddress) {
+      ctx.addIssue({ code: "custom", path: ["deliveryAddress"], message: "Please enter a delivery address" });
+    } else if (v.deliveryAddress.length < 3) {
       ctx.addIssue({
         code: "custom",
         path: ["deliveryAddress"],
-        message: "Please enter a delivery address",
+        message: "Please add your area or a landmark, e.g. Bole, near Edna Mall",
       });
     }
   });
