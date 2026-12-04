@@ -11,7 +11,7 @@
 # apps and Caddy (automatic HTTPS). Use ./deploy.sh rather than calling it directly.
 # All settings come from lens.env (see lens.env.example).
 # ─────────────────────────────────────────────────────────────
-name: lens
+name: lens-prod   # distinct from the dev compose project (`lens`), so neither removes the other's containers
 
 x-logging: &logging
   driver: json-file
