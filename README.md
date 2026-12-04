@@ -75,7 +75,7 @@ npm run dev              # http://localhost:4000
 |---|---|
 | `npm run dev` | API with reload on change |
 | `npm run check` | Typecheck, lint and tests |
-| `npm run build` / `start` | Bundle to `dist/` / run the bundle |
+| `npm run build` / `start` | Bundle to `dist/` / migrate, then run the bundle (`docker-entrypoint.sh`) |
 | `npm run openapi` | Regenerate `openapi.json` |
 | `npm run db:generate` | Create a SQL migration after changing `src/db/schema` |
 | `npm run db:migrate` | Apply pending migrations |

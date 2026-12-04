@@ -46,6 +46,20 @@ describe("applyS3Aliases", () => {
       S3_PUBLIC_URL: "https://s3.aletcloud.com/t01-lens-media",
     });
   });
+  it("handles the variables AletCloud's bucket link actually sends", () => {
+    const e: NodeJS.ProcessEnv = {
+      AWS_ENDPOINT_URL_S3: "https://s3.aletcloud.com",
+      AWS_ACCESS_KEY_ID: "id",
+      AWS_SECRET_ACCESS_KEY: "secret",
+      S3_BUCKET: "t1730-lens-media",
+    };
+    applyS3Aliases(e);
+    expect(e).toMatchObject({
+      S3_ENDPOINT: "https://s3.aletcloud.com",
+      S3_REGION: "et-addis-1",
+      S3_PUBLIC_URL: "https://s3.aletcloud.com/t1730-lens-media",
+    });
+  });
   it("keeps explicit S3_* values", () => {
     const e: NodeJS.ProcessEnv = {
       S3_ENDPOINT: "http://x",

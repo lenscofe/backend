@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the API. On hosts without a release step (AletCloud app hosting), this is also
+# Starts the API (Docker CMD and `npm start`). On hosts without a release step (AletCloud app hosting), this is also
 # where migrations run: every deploy migrates before the new version takes traffic.
 #   RUN_MIGRATIONS=false   skip migrations (e.g. the VPS deploy.sh runs them separately)
 #   SEED_ON_START=true     first deploy only: seed catalogue, homepage, settings and the
