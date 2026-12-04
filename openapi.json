@@ -5,11 +5,6 @@
     "version": "1.0.0",
     "description": "Catalogue, orders, staff admin and website content for LENS Coffee. Money is integer santim (1 ETB = 100)."
   },
-  "servers": [
-    {
-      "url": "http://localhost:4000"
-    }
-  ],
   "components": {
     "securitySchemes": {
       "StaffSession": {
