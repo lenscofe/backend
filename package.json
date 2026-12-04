@@ -1,0 +1,56 @@
+{
+  "name": "lens-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LENS Coffee API: catalogue, orders, staff auth, website content, Telegram bot",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "rm -rf dist && esbuild src/index.ts scripts/*.ts --bundle --platform=node --format=esm --target=node22 --packages=external --sourcemap --outdir=dist --outbase=. --log-level=warning",
+    "start": "node --enable-source-maps dist/src/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "openapi": "tsx scripts/export-openapi.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "staff": "tsx scripts/staff.ts",
+    "storage:setup": "tsx scripts/setup-storage.ts",
+    "bot:webhook": "tsx scripts/set-telegram-webhook.ts",
+    "setup": "docker compose up -d --wait && npm run db:migrate && npm run storage:setup && npm run db:seed"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-presigned-post": "^3.1184.0",
+    "@hono/node-server": "^2.1.11",
+    "@hono/swagger-ui": "^0.6.3",
+    "@hono/zod-openapi": "^1.6.4",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
+    "grammy": "^1.48.0",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

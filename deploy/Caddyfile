@@ -1,0 +1,48 @@
+# Edge proxy for LENS. Certificates are issued and renewed automatically (Let's Encrypt).
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Website
+{$DOMAIN} {
+	import common
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy web:3000 {
+		flush_interval -1 # stream Suspense content immediately
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# API (orders, admin data, Telegram webhook). Images go straight to object storage, not here.
+api.{$DOMAIN} {
+	import common
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy api:4000
+}
+
+# Staff dashboard (static app)
+admin.{$DOMAIN} {
+	import common
+	reverse_proxy admin:80
+}
+
+# Telegram Mini App (static app)
+tg.{$DOMAIN} {
+	import common
+	reverse_proxy miniapp:80
+}

@@ -1,0 +1,4172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LENS API",
+    "version": "1.0.0",
+    "description": "Catalogue, orders, staff admin and website content for LENS Coffee. Money is integer santim (1 ETB = 100)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "StaffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token",
+        "description": "Set by POST /api/auth/sign-in/email. Send requests with credentials: 'include'."
+      },
+      "TelegramInitData": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "`tma <initData>` from the Telegram Mini App SDK."
+      }
+    },
+    "schemas": {
+      "CatalogProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roast": {
+            "$ref": "#/components/schemas/Roast"
+          },
+          "region": {
+            "type": "string"
+          },
+          "process": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "altitude": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variety": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "tastingNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bagColor": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogVariant"
+            }
+          },
+          "fromPriceCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "roast",
+          "region",
+          "process",
+          "altitude",
+          "variety",
+          "tagline",
+          "tastingNotes",
+          "description",
+          "imageUrl",
+          "bagColor",
+          "variants",
+          "fromPriceCents"
+        ]
+      },
+      "Roast": {
+        "type": "string",
+        "enum": [
+          "light",
+          "medium",
+          "dark"
+        ]
+      },
+      "CatalogVariant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeGrams": {
+            "type": "integer"
+          },
+          "priceCents": {
+            "type": "integer"
+          },
+          "inStock": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "sizeGrams",
+          "priceCents",
+          "inStock"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "validation_failed"
+              },
+              "message": {
+                "type": "string",
+                "example": "Please check the highlighted fields."
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "LiveSection": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hero"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "New harvest"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Yirgacheffe."
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "default": "Bright. Floral. Ridiculously fresh."
+                  },
+                  "primaryLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": "Buy"
+                  },
+                  "primaryHref": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "default": "/beans/yirgacheffe"
+                  },
+                  "secondaryLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": "Learn more"
+                  },
+                  "secondaryHref": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "default": "#beans"
+                  },
+                  "image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "default": null
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "subtitle",
+                  "primaryLabel",
+                  "primaryHref",
+                  "secondaryLabel",
+                  "secondaryHref",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "product_tiles"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": "Choose your origin."
+                  },
+                  "productSlugs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "maxItems": 12,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "title",
+                  "productSlugs"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "roast_compare"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Which roast is right for you?"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "banner"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": ""
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "default": "Something new is brewing."
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 240,
+                    "default": ""
+                  },
+                  "buttonLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": ""
+                  },
+                  "buttonHref": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "default": ""
+                  },
+                  "tone": {
+                    "type": "string",
+                    "enum": [
+                      "dark",
+                      "light",
+                      "accent",
+                      "gold"
+                    ],
+                    "default": "dark"
+                  },
+                  "image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "default": null
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "text",
+                  "buttonLabel",
+                  "buttonHref",
+                  "tone",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text_image"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": ""
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "default": "Our story."
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 1500,
+                    "default": ""
+                  },
+                  "image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "default": null
+                  },
+                  "imageSide": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ],
+                    "default": "left"
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "body",
+                  "image",
+                  "imageSide"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "gallery"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": ""
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "image": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "alt": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "default": ""
+                        }
+                      },
+                      "required": [
+                        "image",
+                        "alt"
+                      ]
+                    },
+                    "maxItems": 9,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "title",
+                  "images"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "business"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "LENS for Business"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Your café. Our beans."
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 240,
+                    "default": "Bulk orders from 5kg for cafés, offices and resellers."
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "text"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "telegram"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "LENS on Telegram"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Order in two taps."
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": "Delivery or pickup. Live order updates in chat."
+                  },
+                  "buttonLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": "Open the Mini App"
+                  },
+                  "image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "default": null
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "text",
+                  "buttonLabel",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "faq"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": "Questions."
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "q": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "a": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "q",
+                        "a"
+                      ]
+                    },
+                    "maxItems": 20,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "title",
+                  "items"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "visit"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Come smell the roastery."
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
+          }
+        ]
+      },
+      "ShopSettings": {
+        "type": "object",
+        "properties": {
+          "shopName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "default": "LENS Coffee"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "Addis Ababa"
+          },
+          "openingHours": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "Mon–Sat · 8:00–19:00"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30,
+            "default": ""
+          },
+          "telegramUsername": {
+            "type": "string",
+            "maxLength": 40,
+            "default": ""
+          },
+          "instagramUsername": {
+            "type": "string",
+            "maxLength": 40,
+            "default": ""
+          },
+          "mapUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            ],
+            "default": ""
+          },
+          "deliveryFeeCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "default": 15000
+          },
+          "freeDeliveryThresholdCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "default": 0
+          },
+          "deliveryAreas": {
+            "type": "string",
+            "maxLength": 400,
+            "default": ""
+          },
+          "pickupReadyText": {
+            "type": "string",
+            "maxLength": 80,
+            "default": "Ready in about 1 hour"
+          },
+          "announcement": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 140,
+                "default": ""
+              }
+            },
+            "default": {
+              "enabled": false,
+              "text": ""
+            },
+            "required": [
+              "enabled",
+              "text"
+            ]
+          },
+          "acceptingOrders": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "shopName",
+          "address",
+          "city",
+          "openingHours",
+          "phone",
+          "telegramUsername",
+          "instagramUsername",
+          "mapUrl",
+          "deliveryFeeCents",
+          "freeDeliveryThresholdCents",
+          "deliveryAreas",
+          "pickupReadyText",
+          "announcement",
+          "acceptingOrders"
+        ]
+      },
+      "PlacedOrder": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "totalCents",
+          "duplicate"
+        ]
+      },
+      "PublicOrder": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "subtotalCents": {
+            "type": "integer"
+          },
+          "deliveryFeeCents": {
+            "type": "integer"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productName": {
+                  "type": "string"
+                },
+                "sizeGrams": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unitPriceCents": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productName",
+                "sizeGrams",
+                "quantity",
+                "unitPriceCents"
+              ]
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "toStatus": {
+                  "$ref": "#/components/schemas/OrderStatus"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "toStatus",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "fulfillment",
+          "subtotalCents",
+          "deliveryFeeCents",
+          "totalCents",
+          "createdAt",
+          "items",
+          "events"
+        ]
+      },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "confirmed",
+          "packing",
+          "out_for_delivery",
+          "ready_for_pickup",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "Fulfillment": {
+        "type": "string",
+        "enum": [
+          "delivery",
+          "pickup"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "CustomerOrderSummary": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "itemCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "fulfillment",
+          "totalCents",
+          "createdAt",
+          "itemCount"
+        ]
+      },
+      "StaffUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "staff"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role"
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "ordersToday": {
+            "type": "integer"
+          },
+          "revenueTodayCents": {
+            "type": "integer"
+          },
+          "waiting": {
+            "type": "integer"
+          },
+          "bulkNew": {
+            "type": "integer"
+          },
+          "lowStock": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "sizeGrams": {
+                  "type": "integer"
+                },
+                "stock": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "sizeGrams",
+                "stock"
+              ]
+            }
+          },
+          "openCounts": {
+            "type": "object",
+            "properties": {
+              "new": {
+                "type": "integer"
+              },
+              "confirmed": {
+                "type": "integer"
+              },
+              "packing": {
+                "type": "integer"
+              },
+              "out_for_delivery": {
+                "type": "integer"
+              },
+              "ready_for_pickup": {
+                "type": "integer"
+              },
+              "completed": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "ordersToday",
+          "revenueTodayCents",
+          "waiting",
+          "bulkNew",
+          "lowStock",
+          "openCounts"
+        ]
+      },
+      "AdminOrderListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productName": {
+                  "type": "string"
+                },
+                "sizeGrams": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productName",
+                "sizeGrams",
+                "quantity"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "fulfillment",
+          "channel",
+          "totalCents",
+          "createdAt",
+          "customerName",
+          "customerPhone",
+          "items"
+        ]
+      },
+      "Channel": {
+        "type": "string",
+        "enum": [
+          "website",
+          "telegram"
+        ]
+      },
+      "AdminOrderDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "deliveryAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotalCents": {
+            "type": "integer"
+          },
+          "deliveryFeeCents": {
+            "type": "integer"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "telegramUsername": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "phone",
+              "telegramUsername"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "sizeGrams": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unitPriceCents": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "productName",
+                "sizeGrams",
+                "quantity",
+                "unitPriceCents"
+              ]
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "toStatus": {
+                  "$ref": "#/components/schemas/OrderStatus"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "actor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "toStatus",
+                "source",
+                "createdAt",
+                "actor"
+              ]
+            }
+          },
+          "allowedNext": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderStatus"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "fulfillment",
+          "channel",
+          "deliveryAddress",
+          "notes",
+          "subtotalCents",
+          "deliveryFeeCents",
+          "totalCents",
+          "createdAt",
+          "customer",
+          "items",
+          "history",
+          "allowedNext"
+        ]
+      },
+      "BulkRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          },
+          "coffeePreference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantityKg": {
+            "type": "number"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/BulkStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "businessName",
+          "contactName",
+          "phone",
+          "coffeePreference",
+          "quantityKg",
+          "notes",
+          "status",
+          "createdAt"
+        ]
+      },
+      "BulkStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "quoted",
+          "won",
+          "lost"
+        ]
+      },
+      "AdminProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roast": {
+            "$ref": "#/components/schemas/Roast"
+          },
+          "region": {
+            "type": "string"
+          },
+          "process": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "altitude": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variety": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "tastingNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "bagColor": {
+            "type": "string"
+          },
+          "imageKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVariant"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "roast",
+          "region",
+          "process",
+          "altitude",
+          "variety",
+          "tagline",
+          "tastingNotes",
+          "description",
+          "bagColor",
+          "imageKey",
+          "imageUrl",
+          "sortOrder",
+          "isActive",
+          "variants"
+        ]
+      },
+      "AdminVariant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sizeGrams": {
+            "type": "integer"
+          },
+          "priceCents": {
+            "type": "integer"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sizeGrams",
+          "priceCents",
+          "stock",
+          "isActive",
+          "sku"
+        ]
+      },
+      "SectionTypeInfo": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SectionType"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "description"
+        ]
+      },
+      "SectionType": {
+        "type": "string",
+        "enum": [
+          "hero",
+          "product_tiles",
+          "roast_compare",
+          "banner",
+          "text_image",
+          "gallery",
+          "business",
+          "telegram",
+          "faq",
+          "visit"
+        ]
+      },
+      "DraftSection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SectionType"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "isLive": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "content",
+          "visible",
+          "position",
+          "isLive",
+          "changed",
+          "summary"
+        ]
+      },
+      "SectionDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SectionType"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "isLive": {
+            "type": "boolean"
+          },
+          "previews": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "content",
+          "visible",
+          "isLive",
+          "previews"
+        ]
+      },
+      "UploadTicket": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "publicUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields",
+          "key",
+          "publicUrl"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/catalog": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Active coffees with their sizes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogProduct"
+                      }
+                    }
+                  },
+                  "required": [
+                    "products"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{slug}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "One active coffee",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProduct"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pages/{page}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Published sections of a page (image fields are absolute URLs)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "home"
+              ]
+            },
+            "required": true,
+            "name": "page",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LiveSection"
+                      }
+                    }
+                  },
+                  "required": [
+                    "sections"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Shop details: address, hours, delivery fee, announcement",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Place a website order (idempotent on idempotencyKey)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "fulfillment": {
+                    "type": "string",
+                    "enum": [
+                      "delivery",
+                      "pickup"
+                    ]
+                  },
+                  "deliveryAddress": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variantId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        }
+                      },
+                      "required": [
+                        "variantId",
+                        "quantity"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30
+                  }
+                },
+                "required": [
+                  "idempotencyKey",
+                  "name",
+                  "phone",
+                  "fulfillment",
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders/{code}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Order status for the customer (no phone or address)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "example": "LN-7K2QD"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bulk-requests": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Café / office bulk enquiry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "businessName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "contactName": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "coffeePreference": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "quantityKg": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 10000
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "website": {
+                    "type": "string",
+                    "maxLength": 0
+                  }
+                },
+                "required": [
+                  "businessName",
+                  "phone",
+                  "quantityKg"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tg/orders": {
+      "post": {
+        "tags": [
+          "Mini App"
+        ],
+        "security": [
+          {
+            "TelegramInitData": []
+          }
+        ],
+        "summary": "Place an order as the verified Telegram user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "fulfillment": {
+                    "type": "string",
+                    "enum": [
+                      "delivery",
+                      "pickup"
+                    ]
+                  },
+                  "deliveryAddress": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variantId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        }
+                      },
+                      "required": [
+                        "variantId",
+                        "quantity"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 30
+                  }
+                },
+                "required": [
+                  "idempotencyKey",
+                  "name",
+                  "phone",
+                  "fulfillment",
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedOrder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Mini App"
+        ],
+        "security": [
+          {
+            "TelegramInitData": []
+          }
+        ],
+        "summary": "The Telegram user's recent orders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomerOrderSummary"
+                      }
+                    }
+                  },
+                  "required": [
+                    "orders"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; see Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/me": {
+      "get": {
+        "tags": [
+          "Admin · Session"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "The signed-in staff member",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffUser"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/dashboard": {
+      "get": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Today's figures, open order counts and low stock",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders": {
+      "get": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Orders, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "all",
+                "new",
+                "confirmed",
+                "packing",
+                "out_for_delivery",
+                "ready_for_pickup",
+                "completed",
+                "cancelled"
+              ],
+              "default": "open"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminOrderListItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "orders"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders/{id}": {
+      "get": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "One order with customer, items and status history",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders/{id}/status": {
+      "post": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Move an order to its next status, or cancel it (returns stock)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "$ref": "#/components/schemas/OrderStatus"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "changed"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/bulk-requests": {
+      "get": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Bulk enquiries, newest first",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BulkRequest"
+                      }
+                    }
+                  },
+                  "required": [
+                    "requests"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/bulk-requests/{id}": {
+      "patch": {
+        "tags": [
+          "Admin · Orders"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Update a bulk enquiry's status",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "$ref": "#/components/schemas/BulkStatus"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/products": {
+      "get": {
+        "tags": [
+          "Admin · Products"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "All products including inactive ones, with exact stock",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminProduct"
+                      }
+                    }
+                  },
+                  "required": [
+                    "products"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin · Products"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Create a product with its sizes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "roast": {
+                    "type": "string",
+                    "enum": [
+                      "light",
+                      "medium",
+                      "dark"
+                    ]
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "process": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "altitude": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "variety": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 60
+                  },
+                  "tagline": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": ""
+                  },
+                  "tastingNotes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "maxItems": 6,
+                    "default": []
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "default": ""
+                  },
+                  "bagColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "imageKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999,
+                    "default": 0
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "sizeGrams": {
+                          "type": "integer",
+                          "minimum": 50,
+                          "maximum": 50000
+                        },
+                        "priceCents": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "stock": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "isActive": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      },
+                      "required": [
+                        "sizeGrams",
+                        "priceCents",
+                        "stock",
+                        "isActive"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug",
+                  "roast",
+                  "region",
+                  "bagColor",
+                  "variants",
+                  "tagline",
+                  "tastingNotes",
+                  "description",
+                  "sortOrder",
+                  "isActive"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProduct"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/products/{id}": {
+      "get": {
+        "tags": [
+          "Admin · Products"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "One product",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProduct"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin · Products"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Update a product. Sizes left out are deactivated (order history keeps them).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "slug": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "roast": {
+                    "type": "string",
+                    "enum": [
+                      "light",
+                      "medium",
+                      "dark"
+                    ]
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "process": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "altitude": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "variety": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 60
+                  },
+                  "tagline": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": ""
+                  },
+                  "tastingNotes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "maxItems": 6,
+                    "default": []
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "default": ""
+                  },
+                  "bagColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "imageKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "sortOrder": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999,
+                    "default": 0
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "sizeGrams": {
+                          "type": "integer",
+                          "minimum": 50,
+                          "maximum": 50000
+                        },
+                        "priceCents": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "stock": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "isActive": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      },
+                      "required": [
+                        "sizeGrams",
+                        "priceCents",
+                        "stock",
+                        "isActive"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug",
+                  "roast",
+                  "region",
+                  "bagColor",
+                  "variants",
+                  "tagline",
+                  "tastingNotes",
+                  "description",
+                  "sortOrder",
+                  "isActive"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProduct"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/products/{id}/active": {
+      "patch": {
+        "tags": [
+          "Admin · Products"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Show or hide a product on the website",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isActive"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/section-types": {
+      "get": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Section types staff can add, with labels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SectionTypeInfo"
+                      }
+                    }
+                  },
+                  "required": [
+                    "types"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/sections": {
+      "get": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Draft sections of the homepage in order, and the number of unpublished changes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DraftSection"
+                      }
+                    },
+                    "pendingChanges": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sections",
+                    "pendingChanges"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Add a section (as a draft, at the end, with default content)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "$ref": "#/components/schemas/SectionType"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/sections/{id}": {
+      "get": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "One section's draft content for the editor",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Save a section's draft. Content is validated against its type's schema.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "visible": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "content",
+                  "visible"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Delete a section (removed from the live site on publish)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/sections/{id}/visibility": {
+      "patch": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Show or hide a section (draft)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "visible": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "visible"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/sections/{id}/move": {
+      "post": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Move a section up or down (draft)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "up",
+                      "down"
+                    ]
+                  }
+                },
+                "required": [
+                  "direction"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/publish": {
+      "post": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Publish every draft change of the homepage at once",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/discard": {
+      "post": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Throw away unpublished changes and restore the live version",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/settings": {
+      "get": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Shop settings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Save shop settings (live immediately)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shopName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "default": "LENS Coffee"
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": ""
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "Addis Ababa"
+                  },
+                  "openingHours": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "default": "Mon–Sat · 8:00–19:00"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": ""
+                  },
+                  "telegramUsername": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "default": ""
+                  },
+                  "instagramUsername": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "default": ""
+                  },
+                  "mapUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      }
+                    ],
+                    "default": ""
+                  },
+                  "deliveryFeeCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "default": 15000
+                  },
+                  "freeDeliveryThresholdCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000,
+                    "default": 0
+                  },
+                  "deliveryAreas": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "default": ""
+                  },
+                  "pickupReadyText": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": "Ready in about 1 hour"
+                  },
+                  "announcement": {
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 140,
+                        "default": ""
+                      }
+                    },
+                    "default": {
+                      "enabled": false,
+                      "text": ""
+                    },
+                    "required": [
+                      "enabled",
+                      "text"
+                    ]
+                  },
+                  "acceptingOrders": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "shopName",
+                  "address",
+                  "city",
+                  "openingHours",
+                  "phone",
+                  "telegramUsername",
+                  "instagramUsername",
+                  "mapUrl",
+                  "deliveryFeeCents",
+                  "freeDeliveryThresholdCents",
+                  "deliveryAreas",
+                  "pickupReadyText",
+                  "announcement",
+                  "acceptingOrders"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/uploads": {
+      "post": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Get a presigned POST to upload one image straight to object storage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "folder": {
+                    "type": "string",
+                    "enum": [
+                      "products",
+                      "site"
+                    ]
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "maxLength": 50
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "folder",
+                  "contentType",
+                  "size"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

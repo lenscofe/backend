@@ -1,0 +1,99 @@
+# ─────────────────────────────────────────────────────────────
+# LENS production stack on one AletCloud server.
+#
+# Expected layout on the server (one clone per repo):
+#   /srv/lens/backend    ← this repo (this file is backend/deploy/docker-compose.yml)
+#   /srv/lens/web
+#   /srv/lens/admin
+#   /srv/lens/miniapp
+#
+# PostgreSQL and object storage are AletCloud managed services. This file runs the four
+# apps and Caddy (automatic HTTPS). Use ./deploy.sh rather than calling it directly.
+# All settings come from lens.env (see lens.env.example).
+# ─────────────────────────────────────────────────────────────
+name: lens
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  api:
+    image: lens-api:latest
+    build: { context: .. }
+    env_file: lens.env
+    environment:
+      NODE_ENV: production
+      PUBLIC_API_URL: https://api.${DOMAIN}
+      WEB_URL: https://${DOMAIN}
+      ADMIN_URL: https://admin.${DOMAIN}
+      MINIAPP_URL: https://tg.${DOMAIN}
+      WEB_REVALIDATE_URL: http://web:3000/api/revalidate
+    restart: unless-stopped
+    stop_grace_period: 30s # in-flight orders and Telegram notifications finish first
+    expose: ["4000"]
+    deploy: { resources: { limits: { memory: 768m } } }
+    logging: *logging
+
+  web:
+    image: lens-web:latest
+    build:
+      context: ../../web
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+        NEXT_PUBLIC_API_URL: https://api.${DOMAIN}
+        NEXT_PUBLIC_MEDIA_URL: ${S3_PUBLIC_URL}
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+    environment:
+      API_URL: http://api:4000
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+    restart: unless-stopped
+    stop_grace_period: 15s
+    expose: ["3000"]
+    deploy: { resources: { limits: { memory: 1g } } }
+    logging: *logging
+
+  admin:
+    image: lens-admin:latest
+    build:
+      context: ../../admin
+      args:
+        VITE_API_URL: https://api.${DOMAIN}
+        VITE_WEB_URL: https://${DOMAIN}
+    restart: unless-stopped
+    expose: ["80"]
+    logging: *logging
+
+  miniapp:
+    image: lens-miniapp:latest
+    build:
+      context: ../../miniapp
+      args:
+        VITE_API_URL: https://api.${DOMAIN}
+        VITE_WEB_URL: https://${DOMAIN}
+        VITE_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+    restart: unless-stopped
+    expose: ["80"]
+    logging: *logging
+
+  # Edge proxy: HTTPS certificates for all four hostnames, issued and renewed automatically.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api, web, admin, miniapp]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in lens.env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:
