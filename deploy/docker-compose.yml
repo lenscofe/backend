@@ -60,6 +60,9 @@ services:
       args:
         VITE_API_URL: https://api.${DOMAIN}
         VITE_WEB_URL: https://${DOMAIN}
+    environment:
+      API_ORIGIN: https://api.${DOMAIN}
+      STORAGE_ORIGIN: ${S3_ENDPOINT} ${S3_PUBLIC_URL}   # uploads go to the endpoint, images load from the public URL
     restart: unless-stopped
     expose: ["80"]
     logging: *logging
@@ -72,6 +75,8 @@ services:
         VITE_API_URL: https://api.${DOMAIN}
         VITE_WEB_URL: https://${DOMAIN}
         VITE_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+    environment:
+      CSP_IMG_SRC: ${S3_PUBLIC_URL}   # product photos come from the bucket
     restart: unless-stopped
     expose: ["80"]
     logging: *logging

@@ -81,7 +81,7 @@ npm run dev              # http://localhost:4000
 | `npm run db:migrate` | Apply pending migrations |
 | `npm run db:seed` | Seed catalogue, homepage, settings and the owner account. Safe to re-run |
 | `npm run staff -- list \| add \| reset-password \| remove` | Manage staff logins |
-| `npm run storage:setup` | Create the media bucket with a public-read policy |
+| `npm run storage:setup` | Create the media bucket with a public-read policy and the CORS rule for admin uploads |
 | `npm run bot:webhook` | Register the Telegram webhook and the menu button |
 
 In the production image, run the same scripts with `node dist/scripts/<name>.js`, for example `node dist/scripts/migrate.js` or `node dist/scripts/staff.js list`.

@@ -38,7 +38,7 @@ api.lenscoffee.et ─►│                    └─► api      (Hono, :4000) 
 ### 1.2 Object storage
 1. Create a bucket named `lens-media`, and an access key restricted to that bucket.
 2. Note the **endpoint** (e.g. `https://s3.aletcloud.com`) and the **public URL** of the bucket's objects (e.g. `https://s3.aletcloud.com/lens-media`).
-3. Add a CORS rule. The admin uploads images straight from the browser:
+3. Allow uploads from the admin (CORS). The admin uploads images straight from the browser. `./deploy.sh --seed` applies this rule automatically; if AletCloud only accepts CORS rules in its console, add it there:
    ```json
    [{ "AllowedOrigins": ["https://admin.lenscoffee.et"], "AllowedMethods": ["POST", "GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
    ```
@@ -106,7 +106,7 @@ openssl rand -hex 32      # TELEGRAM_WEBHOOK_SECRET
 The script runs these steps in order:
 1. Builds the four images. Secrets are never stored in an image, because the frontends only receive public URLs.
 2. Applies database migrations.
-3. Seeds the catalogue, homepage, settings and owner account, and applies the bucket policy.
+3. Seeds the catalogue, homepage, settings and owner account, and applies the bucket policy and the CORS rule for admin uploads.
 4. Starts everything. Caddy obtains HTTPS certificates for all five hostnames.
 5. Waits until every service is healthy.
 
