@@ -10,12 +10,14 @@ import {
   OkSchema,
   PlacedOrderSchema,
   PublicOrderSchema,
+  PublicPageSchema,
   ShopSettingsSchema,
   SlugParam,
 } from "../openapi/schemas";
 import { createBulkRequest } from "../services/bulk";
 import { getCatalog, getProductBySlug } from "../services/catalog";
-import { getLiveSections, readShopSettings } from "../services/content";
+import { HOME_PAGE } from "../lib/content/pages";
+import { getLiveSections, getPublicPage, listPublicPages, readShopSettings } from "../services/content";
 import { getPublicOrder, placeOrder } from "../services/orders";
 import { toApiError } from "./order-errors";
 
@@ -57,17 +59,45 @@ publicRoutes.openapi(
 publicRoutes.openapi(
   createRoute({
     method: "get",
+    path: "/pages",
+    tags,
+    summary: "Published custom pages (for the menu, footer and sitemap)",
+    responses: { 200: json(z.object({ pages: z.array(PublicPageSchema) })) },
+  }),
+  async (c) => c.json({ pages: await listPublicPages() }, 200),
+);
+
+publicRoutes.openapi(
+  createRoute({
+    method: "get",
     path: "/pages/{page}",
     tags,
-    summary: "Published sections of a page (image fields are absolute URLs)",
+    summary: 'Published sections of "home" or a custom page (image fields are absolute URLs)',
     request: {
-      params: z.object({ page: z.enum(["home"]).openapi({ param: { name: "page", in: "path" } }) }),
+      params: z.object({
+        page: z
+          .string()
+          .max(40)
+          .openapi({ param: { name: "page", in: "path" } }),
+      }),
     },
-    responses: { 200: json(z.object({ sections: z.array(LiveSectionSchema) })) },
+    responses: {
+      200: json(
+        z.object({
+          /** Null for the homepage. */
+          page: z.union([PublicPageSchema, z.null()]),
+          sections: z.array(LiveSectionSchema),
+        }),
+      ),
+      ...errors(404),
+    },
   }),
   async (c) => {
-    const sections = await getLiveSections(c.req.valid("param").page);
-    return c.json({ sections } as never, 200);
+    const key = c.req.valid("param").page.toLowerCase();
+    const page = key === HOME_PAGE ? null : await getPublicPage(key);
+    if (key !== HOME_PAGE && !page) throw new ApiError(404, "not_found", "We couldn't find that page.");
+    const sections = await getLiveSections(key);
+    return c.json({ page, sections } as never, 200);
   },
 );
 

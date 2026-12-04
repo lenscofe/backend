@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { products, productVariants } from "../db/schema";
+import { readProductDetails, type ProductDetails } from "../lib/content/product-details";
 import { mediaUrl } from "./storage";
 
 export interface CatalogVariant {
@@ -24,6 +25,8 @@ export interface CatalogProduct {
   description: string;
   imageUrl: string | null;
   bagColor: string;
+  /** Story, flavour profile, brew guide; gallery images are absolute URLs. */
+  details: ProductDetails;
   variants: CatalogVariant[];
   fromPriceCents: number | null;
 }
@@ -49,8 +52,20 @@ function toCatalogProduct(
     description: p.description,
     imageUrl: mediaUrl(p.imageKey),
     bagColor: p.bagColor,
+    details: publicDetails(p.details),
     variants,
     fromPriceCents: variants.length ? Math.min(...variants.map((v) => v.priceCents)) : null,
+  };
+}
+
+function publicDetails(raw: unknown): ProductDetails {
+  const d = readProductDetails(raw);
+  return {
+    ...d,
+    gallery: d.gallery.flatMap((g) => {
+      const url = mediaUrl(g.image);
+      return url ? [{ image: url, alt: g.alt }] : [];
+    }),
   };
 }
 

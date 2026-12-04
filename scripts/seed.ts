@@ -159,10 +159,10 @@ async function seedSections() {
 
 async function seedSettings() {
   const data = shopSettingsSchema.parse({
-    address: "[Street address], Bole",
+    address: "Bole Dembel, Addis Ababa",
     phone: "+251 9XX XXX XXX",
     telegramUsername: process.env.TELEGRAM_BOT_USERNAME ?? "lens_coffee_bot",
-    instagramUsername: "lens.coffee",
+    instagramUsername: "lenscofe",
     deliveryAreas: "Bole, Kazanchis, CMC, Sarbet, Piassa",
   });
   await db.insert(schema.shopSettings).values({ id: 1, data }).onConflictDoNothing();

@@ -13,7 +13,32 @@ export const sectionType = pgEnum("section_type", [
   "telegram",
   "faq",
   "visit",
+  "features",
+  "testimonials",
+  "stats",
 ]);
+
+/**
+ * Custom pages (e.g. /story) built from sections like the homepage. The homepage itself
+ * ("home") has no row here. A page appears on the website once published and while visible.
+ */
+export const sitePages = pgTable("site_pages", {
+  slug: text().primaryKey(),
+  title: text().notNull(),
+  description: text().notNull().default(""),
+  showInNav: boolean().notNull().default(false),
+  navLabel: text().notNull().default(""),
+  visible: boolean().notNull().default(true),
+  sortOrder: integer().notNull().default(0),
+  /** Set on the first publish; null = never published, so the page is not public yet. */
+  publishedAt: timestamp({ withTimezone: true }),
+  updatedBy: text(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
 
 /**
  * Homepage (and future pages) built from ordered sections that staff edit in the admin.

@@ -1,6 +1,6 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "../db";
-import { pageSections, shopSettings } from "../db/schema";
+import { pageSections, shopSettings, sitePages } from "../db/schema";
 import { parseSectionContent, type SectionContent, type SectionType } from "../lib/content/sections";
 import { defaultShopSettings, shopSettingsSchema, type ShopSettings } from "../lib/content/settings";
 import { log } from "../lib/logger";
@@ -56,6 +56,41 @@ export async function getLiveSections(page = "home"): Promise<LiveSection[]> {
     }
   }
   return out;
+}
+
+export interface PublicPage {
+  slug: string;
+  title: string;
+  description: string;
+  showInNav: boolean;
+  navLabel: string;
+}
+
+const publicPageColumns = {
+  slug: sitePages.slug,
+  title: sitePages.title,
+  description: sitePages.description,
+  showInNav: sitePages.showInNav,
+  navLabel: sitePages.navLabel,
+};
+const isPublicPage = and(isNotNull(sitePages.publishedAt), eq(sitePages.visible, true));
+
+/** Custom pages that are published and visible, for the menu, footer and sitemap. */
+export async function listPublicPages(): Promise<PublicPage[]> {
+  return db
+    .select(publicPageColumns)
+    .from(sitePages)
+    .where(isPublicPage)
+    .orderBy(asc(sitePages.sortOrder), asc(sitePages.title));
+}
+
+/** One custom page's details, or null when it doesn't exist, isn't published yet, or is hidden. */
+export async function getPublicPage(slug: string): Promise<PublicPage | null> {
+  const [row] = await db
+    .select(publicPageColumns)
+    .from(sitePages)
+    .where(and(eq(sitePages.slug, slug), isPublicPage));
+  return row ?? null;
 }
 
 /** Always read fresh: order pricing must never use a stale delivery fee. */

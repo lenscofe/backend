@@ -48,13 +48,13 @@ npm run dev              # http://localhost:4000
 |---|---|---|
 | `GET /health` | | Liveness and database check (200, or 503 when the database is down) |
 | `GET /v1/catalog`, `/v1/products/{slug}` | | Active coffees. Stock is shown as in or out only |
-| `GET /v1/pages/home`, `/v1/settings` | | Published homepage sections (with absolute image URLs) and shop details |
+| `GET /v1/pages`, `/v1/pages/{page}`, `/v1/settings` | | Published custom pages (menu, sitemap); sections of `home` or a custom page such as `story` (absolute image URLs); shop details |
 | `POST /v1/orders` | rate limit | Website checkout. Idempotent on `idempotencyKey` |
 | `GET /v1/orders/{code}` | | Customer status page data. No phone number or address |
 | `POST /v1/bulk-requests` | rate limit | Café and office enquiries (with a honeypot field) |
 | `POST/GET /v1/tg/orders` | `Authorization: tma <initData>` | Mini App checkout and "My orders" |
 | `/api/auth/*` | | Staff sign-in and sign-out (Better Auth) |
-| `/v1/admin/*` | staff session cookie | Orders, products, website sections (draft and publish), settings, bulk requests, uploads |
+| `/v1/admin/*` | staff session cookie | Orders, products (with story, flavour profile, brew guide and gallery), custom pages, website sections per page (draft and publish), settings, bulk requests, uploads |
 | `POST /telegram/webhook` | Telegram secret header | Bot updates and staff status buttons |
 
 **Error format** (all endpoints):

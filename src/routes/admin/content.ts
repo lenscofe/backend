@@ -1,15 +1,19 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { ZodError } from "zod";
+import { createPageSchema, HOME_PAGE, pageKeySchema, pageMetaSchema } from "../../lib/content/pages";
 import { SECTION_META, SECTION_TYPES, sectionSummary, type SectionContent } from "../../lib/content/sections";
 import { shopSettingsSchema } from "../../lib/content/settings";
 import { ApiError } from "../../lib/errors";
 import { fieldErrors } from "../../lib/validation";
 import type { StaffEnv } from "../../middleware/auth";
-import { body, errors, json, router } from "../../openapi/route";
+import { body, errors, iso, json, router } from "../../openapi/route";
 import {
+  AdminPageSchema,
   DraftSectionSchema,
   IdParam,
   OkSchema,
+  PageQuery,
+  PageSlugParam,
   SectionDetailSchema,
   SectionTypeInfoSchema,
   SectionTypeSchema,
@@ -18,16 +22,23 @@ import {
 } from "../../openapi/schemas";
 import {
   addSection,
+  createPage,
+  deletePage,
   deleteSection,
   discardDrafts,
   getDraftSection,
+  getPageForAdmin,
   listDraftSections,
+  listPagesForAdmin,
   moveSection,
+  pageExists,
   pendingChangeCount,
   publishPage,
   saveShopSettings,
   setSectionVisibility,
+  updatePageMeta,
   updateSectionDraft,
+  type AdminPage,
 } from "../../services/admin/content";
 import { mediaPreviews, readShopSettings } from "../../services/content";
 import { revalidateWeb, TAGS } from "../../services/revalidate";
@@ -43,6 +54,17 @@ function rethrowValidation(err: unknown): never {
   }
   throw err;
 }
+
+/** Validates a `?page=` value and checks the page exists. */
+async function resolvePage(raw: string): Promise<string> {
+  const parsed = pageKeySchema.safeParse(raw);
+  if (!parsed.success || !(await pageExists(parsed.data))) {
+    throw new ApiError(404, "not_found", "Page not found");
+  }
+  return parsed.data;
+}
+
+const toAdminPageJson = (p: AdminPage) => ({ ...p, publishedAt: p.publishedAt ? iso(p.publishedAt) : null });
 
 /* ── Sections (draft → publish) ────────────────────────── */
 
@@ -64,14 +86,16 @@ adminContentRoutes.openapi(
     path: "/sections",
     tags,
     security,
-    summary: "Draft sections of the homepage in order, and the number of unpublished changes",
+    summary: "Draft sections of a page in order, and the number of unpublished changes",
+    request: { query: PageQuery },
     responses: {
       200: json(z.object({ sections: z.array(DraftSectionSchema), pendingChanges: z.int() })),
-      ...errors(401),
+      ...errors(401, 404),
     },
   }),
   async (c) => {
-    const [sections, pendingChanges] = await Promise.all([listDraftSections(), pendingChangeCount()]);
+    const page = await resolvePage(c.req.valid("query").page);
+    const [sections, pendingChanges] = await Promise.all([listDraftSections(page), pendingChangeCount(page)]);
     return c.json(
       {
         sections: sections.map((s) => ({
@@ -92,11 +116,14 @@ adminContentRoutes.openapi(
     path: "/sections",
     tags,
     security,
-    summary: "Add a section (as a draft, at the end, with default content)",
-    request: body(z.object({ type: SectionTypeSchema })),
-    responses: { 200: json(z.object({ id: z.uuid() })), ...errors(401, 422) },
+    summary: "Add a section to a page (as a draft, at the end, with default content)",
+    request: { query: PageQuery, ...body(z.object({ type: SectionTypeSchema })) },
+    responses: { 200: json(z.object({ id: z.uuid() })), ...errors(401, 404, 422) },
   }),
-  async (c) => c.json({ id: await addSection(c.req.valid("json").type, c.var.staff.user.id) }, 200),
+  async (c) => {
+    const page = await resolvePage(c.req.valid("query").page);
+    return c.json({ id: await addSection(c.req.valid("json").type, c.var.staff.user.id, page) }, 200);
+  },
 );
 
 adminContentRoutes.openapi(
@@ -204,11 +231,13 @@ adminContentRoutes.openapi(
     path: "/publish",
     tags,
     security,
-    summary: "Publish every draft change of the homepage at once",
-    responses: { 200: json(OkSchema), ...errors(401) },
+    summary: "Publish every draft change of a page at once (a custom page goes live on its first publish)",
+    request: { query: PageQuery },
+    responses: { 200: json(OkSchema), ...errors(401, 404) },
   }),
   async (c) => {
-    await publishPage(c.var.staff.user.id);
+    const page = await resolvePage(c.req.valid("query").page);
+    await publishPage(c.var.staff.user.id, page);
     revalidateWeb(TAGS.site);
     return c.json({ ok: true as const }, 200);
   },
@@ -220,11 +249,103 @@ adminContentRoutes.openapi(
     path: "/discard",
     tags,
     security,
-    summary: "Throw away unpublished changes and restore the live version",
+    summary: "Throw away a page's unpublished changes and restore the live version",
+    request: { query: PageQuery },
+    responses: { 200: json(OkSchema), ...errors(401, 404) },
+  }),
+  async (c) => {
+    await discardDrafts(await resolvePage(c.req.valid("query").page));
+    return c.json({ ok: true as const }, 200);
+  },
+);
+
+/* ── Custom pages ──────────────────────────────────────── */
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "get",
+    path: "/pages",
+    tags,
+    security,
+    summary: "Custom pages (the homepage is not listed)",
+    responses: { 200: json(z.object({ pages: z.array(AdminPageSchema) })), ...errors(401) },
+  }),
+  async (c) => c.json({ pages: (await listPagesForAdmin()).map(toAdminPageJson) }, 200),
+);
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "post",
+    path: "/pages",
+    tags,
+    security,
+    summary: "Create a custom page (unpublished, with a starter hero section)",
+    request: body(createPageSchema),
+    responses: { 200: json(AdminPageSchema), ...errors(401, 409, 422) },
+  }),
+  async (c) => {
+    const { slug, title } = c.req.valid("json");
+    if (!(await createPage(slug, title, c.var.staff.user.id))) {
+      throw new ApiError(409, "conflict", "Another page already uses this address.", {
+        slug: "Another page already uses this address",
+      });
+    }
+    return c.json(toAdminPageJson((await getPageForAdmin(slug))!), 200);
+  },
+);
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "get",
+    path: "/pages/{slug}",
+    tags,
+    security,
+    summary: "One custom page's settings",
+    request: { params: PageSlugParam },
+    responses: { 200: json(AdminPageSchema), ...errors(401, 404) },
+  }),
+  async (c) => {
+    const page = await getPageForAdmin(c.req.valid("param").slug);
+    if (!page) throw new ApiError(404, "not_found", "Page not found");
+    return c.json(toAdminPageJson(page), 200);
+  },
+);
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "put",
+    path: "/pages/{slug}",
+    tags,
+    security,
+    summary: "Save a page's title, description and menu settings (live immediately)",
+    request: { params: PageSlugParam, ...body(pageMetaSchema) },
+    responses: { 200: json(AdminPageSchema), ...errors(401, 404, 422) },
+  }),
+  async (c) => {
+    const { slug } = c.req.valid("param");
+    if (slug === HOME_PAGE || !(await updatePageMeta(slug, c.req.valid("json"), c.var.staff.user.id))) {
+      throw new ApiError(404, "not_found", "Page not found");
+    }
+    revalidateWeb(TAGS.site);
+    return c.json(toAdminPageJson((await getPageForAdmin(slug))!), 200);
+  },
+);
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "delete",
+    path: "/pages/{slug}",
+    tags,
+    security,
+    summary:
+      "Delete a custom page and its sections (removed from the website immediately). Deleting a page that doesn't exist succeeds.",
+    request: { params: PageSlugParam },
     responses: { 200: json(OkSchema), ...errors(401) },
   }),
   async (c) => {
-    await discardDrafts();
+    const { slug } = c.req.valid("param");
+    if (slug !== HOME_PAGE) await deletePage(slug);
+    revalidateWeb(TAGS.site);
     return c.json({ ok: true as const }, 200);
   },
 );

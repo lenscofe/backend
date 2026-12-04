@@ -1,4 +1,6 @@
 import { z } from "@hono/zod-openapi";
+import { pageMetaSchema } from "../lib/content/pages";
+import { productDetailsSchema } from "../lib/content/product-details";
 import { SECTION_TYPES, sectionSchemas, type SectionType } from "../lib/content/sections";
 import { shopSettingsSchema } from "../lib/content/settings";
 import { ORDER_STATUSES } from "../lib/orders/status";
@@ -44,6 +46,9 @@ export const SectionTypeSchema = z
 
 /* ── Catalogue ─────────────────────────────────────────── */
 
+/** In public responses gallery images are absolute URLs; in admin responses they are storage keys. */
+export const ProductDetailsSchema = productDetailsSchema.openapi("ProductDetails");
+
 export const CatalogVariantSchema = z
   .object({ id: z.uuid(), sizeGrams: z.int(), priceCents: z.int(), inStock: z.boolean() })
   .openapi("CatalogVariant");
@@ -63,6 +68,7 @@ export const CatalogProductSchema = z
     description: z.string(),
     imageUrl: z.string().nullable(),
     bagColor: z.string(),
+    details: ProductDetailsSchema,
     variants: z.array(CatalogVariantSchema),
     fromPriceCents: z.int().nullable(),
   })
@@ -82,6 +88,40 @@ export const LiveSectionSchema = z
   .openapi("LiveSection");
 
 export const ShopSettingsSchema = shopSettingsSchema.openapi("ShopSettings");
+
+export const PublicPageSchema = z
+  .object({
+    slug: z.string(),
+    title: z.string(),
+    description: z.string(),
+    showInNav: z.boolean(),
+    navLabel: z.string(),
+  })
+  .openapi("PublicPage");
+
+export const AdminPageSchema = pageMetaSchema
+  .extend({
+    slug: z.string(),
+    publishedAt: z.iso.datetime().nullable(),
+    sectionCount: z.int(),
+    pendingChanges: z.int(),
+  })
+  .openapi("AdminPage");
+
+export const PageQuery = z.object({
+  page: z
+    .string()
+    .max(40)
+    .default("home")
+    .openapi({ param: { name: "page", in: "query" }, description: '"home" or a custom page slug' }),
+});
+
+export const PageSlugParam = z.object({
+  slug: z
+    .string()
+    .max(40)
+    .openapi({ param: { name: "slug", in: "path" } }),
+});
 
 /* ── Orders ────────────────────────────────────────────── */
 
@@ -213,6 +253,9 @@ export const AdminProductSchema = z
     tastingNotes: z.array(z.string()),
     description: z.string(),
     bagColor: z.string(),
+    details: ProductDetailsSchema,
+    /** Storage key → public URL for the gallery images in `details`. */
+    detailPreviews: z.record(z.string(), z.string()),
     imageKey: z.string().nullable(),
     imageUrl: z.string().nullable(),
     sortOrder: z.int(),

@@ -1,4 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { readProductDetails } from "../../lib/content/product-details";
 import { isUniqueViolation } from "../../lib/db-errors";
 import { ApiError } from "../../lib/errors";
 import type { StaffEnv } from "../../middleware/auth";
@@ -33,6 +34,13 @@ const toAdminProduct = (p: ProductRow) => ({
   tastingNotes: p.tastingNotes,
   description: p.description,
   bagColor: p.bagColor,
+  details: readProductDetails(p.details),
+  detailPreviews: Object.fromEntries(
+    readProductDetails(p.details).gallery.flatMap((g) => {
+      const url = mediaUrl(g.image);
+      return url ? [[g.image, url]] : [];
+    }),
+  ),
   imageKey: p.imageKey,
   imageUrl: mediaUrl(p.imageKey),
   sortOrder: p.sortOrder,

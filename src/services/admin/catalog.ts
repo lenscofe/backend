@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../../db";
 import { products, productVariants } from "../../db/schema";
+import { productDetailsSchema } from "../../lib/content/product-details";
 
 export async function listProductsForAdmin() {
   return db.query.products.findMany({
@@ -44,6 +45,8 @@ export const productInputSchema = z.object({
   tagline: z.string().trim().max(80).default(""),
   tastingNotes: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   description: z.string().trim().max(2000).default(""),
+  /** Omitted = keep the saved details (older admin versions don't send them). */
+  details: productDetailsSchema.optional(),
   bagColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #2A1A12"),
   imageKey: nullableText(500),
   sortOrder: z.number().int().min(0).max(999).default(0),

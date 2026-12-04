@@ -18,6 +18,12 @@ export const shopSettingsSchema = z.object({
     .max(40)
     .transform((v) => v.replace(/^@/, ""))
     .default(""),
+  tiktokUsername: z
+    .string()
+    .trim()
+    .max(40)
+    .transform((v) => v.replace(/^@/, ""))
+    .default(""),
   mapUrl: z.union([z.url(), z.literal("")]).default(""),
   deliveryFeeCents: z.number().int().min(0).max(10_000_00).default(150_00),
   /** Orders at or above this subtotal get free delivery. 0 = never free. */

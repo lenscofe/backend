@@ -1,6 +1,7 @@
 import { and, asc, eq, max, ne, or, sql } from "drizzle-orm";
 import { db } from "../../db";
-import { pageSections, shopSettings } from "../../db/schema";
+import { pageSections, shopSettings, sitePages } from "../../db/schema";
+import { HOME_PAGE, type PageMeta } from "../../lib/content/pages";
 import {
   defaultSectionContent,
   parseSectionContent,
@@ -116,9 +117,15 @@ export async function setSectionVisibility(id: string, visible: boolean, userId:
     .where(eq(pageSections.id, id));
 }
 
-/** Swaps a section with its neighbour in draft order. */
-export async function moveSection(id: string, direction: "up" | "down", page = "home") {
+/** Swaps a section with its neighbour in draft order, within the section's own page. */
+export async function moveSection(id: string, direction: "up" | "down") {
   await db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({ page: pageSections.page })
+      .from(pageSections)
+      .where(eq(pageSections.id, id));
+    if (!target) return;
+    const page = target.page;
     const rows = await tx
       .select({ id: pageSections.id, pos: pageSections.draftPosition })
       .from(pageSections)
@@ -171,6 +178,12 @@ export async function publishPage(userId: string, page = "home") {
         updatedBy: userId,
       })
       .where(eq(pageSections.page, page));
+    if (page !== HOME_PAGE) {
+      await tx
+        .update(sitePages)
+        .set({ publishedAt: new Date(), updatedBy: userId })
+        .where(eq(sitePages.slug, page));
+    }
   });
 }
 
@@ -197,4 +210,106 @@ export async function saveShopSettings(input: unknown, userId: string): Promise<
     .values({ id: 1, data, updatedBy: userId })
     .onConflictDoUpdate({ target: shopSettings.id, set: { data, updatedBy: userId } });
   return data;
+}
+
+/* ── Custom pages ──────────────────────────────────────── */
+
+export interface AdminPage extends PageMeta {
+  slug: string;
+  /** Null until the first publish: the page is not on the website yet. */
+  publishedAt: Date | null;
+  sectionCount: number;
+  pendingChanges: number;
+}
+
+export async function listPagesForAdmin(): Promise<AdminPage[]> {
+  const rows = await db.select().from(sitePages).orderBy(asc(sitePages.sortOrder), asc(sitePages.title));
+  return Promise.all(rows.map(toAdminPage));
+}
+
+export async function getPageForAdmin(slug: string): Promise<AdminPage | null> {
+  const row = await db.query.sitePages.findFirst({ where: eq(sitePages.slug, slug) });
+  return row ? toAdminPage(row) : null;
+}
+
+async function toAdminPage(row: typeof sitePages.$inferSelect): Promise<AdminPage> {
+  const [[count], pendingChanges] = await Promise.all([
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(pageSections)
+      .where(and(eq(pageSections.page, row.slug), eq(pageSections.draftDeleted, false))),
+    pendingChangeCount(row.slug),
+  ]);
+  return {
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    showInNav: row.showInNav,
+    navLabel: row.navLabel,
+    visible: row.visible,
+    sortOrder: row.sortOrder,
+    publishedAt: row.publishedAt,
+    sectionCount: count?.n ?? 0,
+    pendingChanges,
+  };
+}
+
+export async function pageExists(slug: string): Promise<boolean> {
+  if (slug === HOME_PAGE) return true;
+  const row = await db.query.sitePages.findFirst({
+    where: eq(sitePages.slug, slug),
+    columns: { slug: true },
+  });
+  return Boolean(row);
+}
+
+/** Creates an unpublished page with a starter hero section. Returns false if the slug is taken. */
+export async function createPage(slug: string, title: string, userId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(sitePages)
+      .values({ slug, title, updatedBy: userId })
+      .onConflictDoNothing()
+      .returning({ slug: sitePages.slug });
+    if (inserted.length === 0) return false;
+    const hero = {
+      ...defaultSectionContent("hero"),
+      eyebrow: "",
+      title,
+      subtitle: "",
+      primaryLabel: "Shop the beans",
+      primaryHref: "/#beans",
+      secondaryLabel: "",
+      secondaryHref: "",
+    };
+    await tx.insert(pageSections).values({
+      page: slug,
+      type: "hero",
+      content: hero,
+      draftContent: hero,
+      position: 0,
+      draftPosition: 0,
+      isLive: false,
+      updatedBy: userId,
+    });
+    return true;
+  });
+}
+
+/** Saves title, description and menu settings (live immediately). */
+export async function updatePageMeta(slug: string, meta: PageMeta, userId: string): Promise<boolean> {
+  const rows = await db
+    .update(sitePages)
+    .set({ ...meta, updatedBy: userId })
+    .where(eq(sitePages.slug, slug))
+    .returning({ slug: sitePages.slug });
+  return rows.length > 0;
+}
+
+/** Deletes a page and all its sections. */
+export async function deletePage(slug: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.delete(pageSections).where(eq(pageSections.page, slug));
+    await tx.delete(sitePages).where(eq(sitePages.slug, slug));
+  });
 }

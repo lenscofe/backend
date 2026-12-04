@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -11,6 +12,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { ProductDetails } from "../../lib/content/product-details";
 
 export const roastLevel = pgEnum("roast_level", ["light", "medium", "dark"]);
 
@@ -32,6 +34,11 @@ export const products = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     description: text().notNull().default(""),
+    /** Story, flavour profile, brew guide and gallery. Shape: lib/content/product-details.ts. */
+    details: jsonb()
+      .$type<ProductDetails>()
+      .notNull()
+      .default({} as ProductDetails),
     /** Object-storage key of the main product image. */
     imageKey: text(),
     /** Brand colour of the bag, used as image placeholder and accent. */
