@@ -1,5 +1,6 @@
 import "./config/load-dotenv";
 import { z } from "zod";
+import { applyS3Aliases } from "./config/s3-aliases";
 
 /**
  * Environment, validated once at startup. A missing or malformed variable stops the process
@@ -42,8 +43,15 @@ const schema = z.object({
   S3_BUCKET: z.string().min(1),
   S3_ACCESS_KEY_ID: z.string().min(1),
   S3_SECRET_ACCESS_KEY: z.string().min(1),
-  S3_FORCE_PATH_STYLE: bool("false"),
+  S3_FORCE_PATH_STYLE: bool("true"),
   S3_PUBLIC_URL: origin,
+
+  /**
+   * Reverse proxies in front of the API that append to X-Forwarded-For (AletCloud's router,
+   * or Caddy on a VPS). The client IP is read that many entries from the right, so a client
+   * can't dodge rate limits by sending its own X-Forwarded-For. 0 = ignore X-Forwarded-For.
+   */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
 
   /** Where to tell the website to refresh its cache, e.g. http://web:3000/api/revalidate. */
   WEB_REVALIDATE_URL: z.url().optional(),
@@ -57,6 +65,7 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 
 function load(): Env {
+  applyS3Aliases();
   const parsed = schema.safeParse(process.env);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  • ${i.path.join(".")}: ${i.message}`);

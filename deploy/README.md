@@ -2,6 +2,8 @@
 
 This guide takes the four LENS apps from zero to live on [AletCloud](https://aletcloud.com) (ALET Technologies, Addis Ababa). The data stays in Ethiopia, and billing is in birr.
 
+> **No server?** AletCloud app hosting runs each repo as its own app, with no VPS to manage. Follow [aletcloud-apps.md](aletcloud-apps.md) instead. This guide covers running everything on one VPS.
+
 ```
                     ┌────────────────────── AletCloud VPS ──────────────────────┐
 lenscoffee.et ────► │                    ┌─► web      (Next.js, :3000)          │

@@ -131,7 +131,9 @@ deploy/               production stack for AletCloud (compose, Caddy, deploy + b
 
 ## Deploy
 
-[`deploy/`](deploy/README.md) contains the production setup for the **whole LENS stack** on one AletCloud server:
+Two ways to run LENS on AletCloud:
+- **App hosting, no server:** each repo is its own AletCloud app. See [deploy/aletcloud-apps.md](deploy/aletcloud-apps.md). The container applies migrations on start, and `SEED_ON_START=true` seeds a fresh database.
+- **One VPS:** [`deploy/`](deploy/README.md) contains the production setup for the **whole LENS stack** on one server:
 - the compose file for the API, website, admin, Mini App and Caddy (automatic HTTPS)
 - `deploy.sh` for releases
 - nightly database backups
