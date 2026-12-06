@@ -30,8 +30,20 @@ export const BACKGROUNDS = [
   "gold",
   "image",
 ] as const;
-/** Ids the website already uses (skip link, built-in sections, menu); an anchor can't repeat them. */
-const RESERVED_ANCHORS = new Set(["main", "beans", "roast", "business", "telegram", "visit", "mobile-menu"]);
+/**
+ * Ids the website already uses (skip link, built-in sections, menu); a link name can't repeat them.
+ * Checked when a section is saved, not in the schema: the live site parses published content with
+ * the schema, so adding a name here later must not make published sections disappear.
+ */
+export const RESERVED_ANCHORS: ReadonlySet<string> = new Set([
+  "main",
+  "beans",
+  "roast",
+  "business",
+  "telegram",
+  "visit",
+  "mobile-menu",
+]);
 
 export const sectionDesignSchema = z
   .object({
@@ -51,7 +63,6 @@ export const sectionDesignSchema = z
       .toLowerCase()
       .max(40)
       .regex(/^[a-z0-9-]*$/, "Use lowercase letters, numbers and dashes only")
-      .refine((v) => !RESERVED_ANCHORS.has(v), "This name is already used by the website. Pick another.")
       .default(""),
     hideOn: z.enum(["none", "mobile", "desktop"]).default("none"),
   })

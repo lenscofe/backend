@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withMediaUrls, mediaPreviews } from "../../services/content";
-import { defaultSectionContent, parseSectionContent, SECTION_TYPES } from "./sections";
+import { defaultSectionContent, parseSectionContent, RESERVED_ANCHORS, SECTION_TYPES } from "./sections";
 import { shopSettingsInputSchema, shopSettingsSchema } from "./settings";
 
 describe("section design controls", () => {
@@ -69,11 +69,13 @@ describe("section design controls", () => {
     expect(() => parseSectionContent("gallery", { columns: "5" })).toThrow();
   });
 
-  it("anchors can't reuse ids the website already has", () => {
-    for (const anchor of ["main", "beans", "Visit"]) {
-      expect(() => parseSectionContent("faq", { design: { anchor } })).toThrow();
-    }
-    expect(parseSectionContent("faq", { design: { anchor: "beans-2" } }).design.anchor).toBe("beans-2");
+  it("reserved link names are refused on save, never when published content is read", () => {
+    // The save check (updateSectionDraft) uses RESERVED_ANCHORS; the schema must keep parsing them,
+    // or adding a name later would make published sections vanish from the website.
+    expect(RESERVED_ANCHORS.has("main")).toBe(true);
+    expect(RESERVED_ANCHORS.has("beans")).toBe(true);
+    expect(RESERVED_ANCHORS.has("beans-2")).toBe(false);
+    expect(parseSectionContent("faq", { design: { anchor: "Visit" } }).design.anchor).toBe("visit");
   });
 
   it("anchors are lower-cased and trimmed", () => {
@@ -122,11 +124,8 @@ describe("footer settings", () => {
     expect(bad([{ label: "Bag", href: "/bag" }])).toBe(true);
   });
 
-  it("Shop info saves may leave the footer out, and it isn't filled with defaults", () => {
-    expect(shopSettingsInputSchema.parse({ shopName: "LENS Coffee" }).footer).toBeUndefined();
-    expect(shopSettingsInputSchema.parse({ footer: { headline: "Hi" } }).footer?.headline).toBe("Hi");
-    expect(shopSettingsInputSchema.safeParse({ footer: { buttonHref: "javascript:alert(1)" } }).success).toBe(
-      false,
-    );
+  it("Shop info saves drop any footer sent with them (it has its own save)", () => {
+    expect("footer" in shopSettingsInputSchema.parse({ shopName: "LENS Coffee" })).toBe(false);
+    expect("footer" in shopSettingsInputSchema.parse({ footer: { headline: "Old tab" } })).toBe(false);
   });
 });

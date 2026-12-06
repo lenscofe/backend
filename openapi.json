@@ -7067,7 +7067,7 @@
             "StaffSession": []
           }
         ],
-        "summary": "Save shop settings (live immediately). Leave `footer` out to keep the saved footer (the footer has its own save).",
+        "summary": "Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer).",
         "requestBody": {
           "required": true,
           "content": {
@@ -7178,132 +7178,6 @@
                   "acceptingOrders": {
                     "type": "boolean",
                     "default": true
-                  },
-                  "footer": {
-                    "type": "object",
-                    "properties": {
-                      "headline": {
-                        "type": "string",
-                        "maxLength": 100,
-                        "default": "Fresh Ethiopian coffee,\nroasted in Addis Ababa."
-                      },
-                      "text": {
-                        "type": "string",
-                        "maxLength": 240,
-                        "default": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground."
-                      },
-                      "buttonLabel": {
-                        "type": "string",
-                        "maxLength": 30,
-                        "default": "Order on Telegram"
-                      },
-                      "buttonHref": {
-                        "type": "string",
-                        "maxLength": 300,
-                        "default": ""
-                      },
-                      "showOpenNow": {
-                        "type": "boolean",
-                        "default": true
-                      },
-                      "columns": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "title": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 30
-                            },
-                            "links": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "label": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 40
-                                  },
-                                  "href": {
-                                    "type": "string",
-                                    "maxLength": 300
-                                  }
-                                },
-                                "required": [
-                                  "label",
-                                  "href"
-                                ]
-                              },
-                              "maxItems": 8,
-                              "default": []
-                            }
-                          },
-                          "required": [
-                            "title",
-                            "links"
-                          ]
-                        },
-                        "maxItems": 3,
-                        "default": [
-                          {
-                            "title": "Shop",
-                            "links": [
-                              {
-                                "label": "Beans",
-                                "href": "/#beans"
-                              },
-                              {
-                                "label": "Compare roasts",
-                                "href": "/#roast"
-                              },
-                              {
-                                "label": "Business",
-                                "href": "/#business"
-                              },
-                              {
-                                "label": "Visit",
-                                "href": "/#visit"
-                              },
-                              {
-                                "label": "Your bag",
-                                "href": "/bag"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      "showPages": {
-                        "type": "boolean",
-                        "default": true
-                      },
-                      "showSocials": {
-                        "type": "boolean",
-                        "default": true
-                      },
-                      "bigWordmark": {
-                        "type": "boolean",
-                        "default": true
-                      },
-                      "note": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "default": "Roasted in Ethiopia."
-                      }
-                    },
-                    "required": [
-                      "headline",
-                      "text",
-                      "buttonLabel",
-                      "buttonHref",
-                      "showOpenNow",
-                      "columns",
-                      "showPages",
-                      "showSocials",
-                      "bigWordmark",
-                      "note"
-                    ]
                   }
                 },
                 "required": [

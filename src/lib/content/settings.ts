@@ -93,11 +93,11 @@ export const shopSettingsSchema = z.object({
 });
 
 /**
- * What "save Shop info" accepts. The footer has its own save (PUT /admin/settings/footer), so it is
- * optional here: when it's left out — as the Shop info screen and older admins do — the saved footer
- * is kept instead of being reset to the defaults.
+ * What "save Shop info" accepts: everything but the footer, which has its own save
+ * (PUT /admin/settings/footer). A `footer` sent here is dropped and the saved one kept, so an admin
+ * tab opened before the footer screen existed can't put back the footer it loaded.
  */
-export const shopSettingsInputSchema = shopSettingsSchema.extend({ footer: footerSettingsSchema.optional() });
+export const shopSettingsInputSchema = shopSettingsSchema.omit({ footer: true });
 
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 

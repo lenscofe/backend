@@ -380,7 +380,7 @@ adminContentRoutes.openapi(
     tags,
     security,
     summary:
-      "Save shop settings (live immediately). Leave `footer` out to keep the saved footer (the footer has its own save).",
+      "Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer).",
     request: body(shopSettingsInputSchema),
     responses: { 200: json(ShopSettingsSchema), ...errors(401, 422) },
   }),
