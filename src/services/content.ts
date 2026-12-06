@@ -22,6 +22,10 @@ export function withMediaUrls(content: SectionContent): SectionContent {
       image: mediaUrl(i.image) ?? "",
     }));
   }
+  const design = c.design as { backgroundImage?: unknown } | undefined;
+  if (design && typeof design.backgroundImage === "string") {
+    c.design = { ...design, backgroundImage: mediaUrl(design.backgroundImage) };
+  }
   return c as SectionContent;
 }
 
@@ -31,6 +35,7 @@ export function mediaPreviews(content: SectionContent): Record<string, string> {
   const keys = [
     typeof c.image === "string" ? c.image : null,
     ...(Array.isArray(c.images) ? (c.images as { image: string }[]).map((i) => i.image) : []),
+    (c.design as { backgroundImage?: unknown } | undefined)?.backgroundImage as string | null | undefined,
   ].filter((k): k is string => Boolean(k));
   return Object.fromEntries(keys.map((k) => [k, mediaUrl(k)!]));
 }

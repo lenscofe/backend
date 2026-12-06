@@ -372,6 +372,208 @@
                     ],
                     "maxLength": 500,
                     "default": null
+                  },
+                  "layout": {
+                    "type": "string",
+                    "enum": [
+                      "centered",
+                      "split",
+                      "cover"
+                    ],
+                    "default": "centered"
+                  },
+                  "imageStyle": {
+                    "type": "object",
+                    "properties": {
+                      "focusX": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "focusY": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "cover",
+                          "contain"
+                        ],
+                        "default": "cover"
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "medium"
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "square",
+                          "portrait",
+                          "tall",
+                          "landscape",
+                          "wide",
+                          "circle"
+                        ],
+                        "default": "auto"
+                      },
+                      "corners": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "large"
+                        ],
+                        "default": "auto"
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 45
+                      }
+                    },
+                    "default": {
+                      "focusX": 50,
+                      "focusY": 50,
+                      "fit": "cover",
+                      "size": "medium",
+                      "shape": "auto",
+                      "corners": "auto",
+                      "overlay": 45
+                    },
+                    "required": [
+                      "focusX",
+                      "focusY",
+                      "fit",
+                      "size",
+                      "shape",
+                      "corners",
+                      "overlay"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
@@ -382,7 +584,10 @@
                   "primaryHref",
                   "secondaryLabel",
                   "secondaryHref",
-                  "image"
+                  "image",
+                  "layout",
+                  "imageStyle",
+                  "design"
                 ]
               }
             },
@@ -421,11 +626,132 @@
                     },
                     "maxItems": 12,
                     "default": []
+                  },
+                  "layout": {
+                    "type": "string",
+                    "enum": [
+                      "carousel",
+                      "grid"
+                    ],
+                    "default": "carousel"
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "title",
-                  "productSlugs"
+                  "productSlugs",
+                  "layout",
+                  "design"
                 ]
               }
             },
@@ -456,10 +782,122 @@
                     "minLength": 1,
                     "maxLength": 80,
                     "default": "Which roast is right for you?"
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
-                  "title"
+                  "title",
+                  "design"
                 ]
               }
             },
@@ -528,6 +966,207 @@
                     ],
                     "maxLength": 500,
                     "default": null
+                  },
+                  "imageSide": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ],
+                    "default": "right"
+                  },
+                  "imageStyle": {
+                    "type": "object",
+                    "properties": {
+                      "focusX": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "focusY": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "cover",
+                          "contain"
+                        ],
+                        "default": "cover"
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "medium"
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "square",
+                          "portrait",
+                          "tall",
+                          "landscape",
+                          "wide",
+                          "circle"
+                        ],
+                        "default": "auto"
+                      },
+                      "corners": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "large"
+                        ],
+                        "default": "auto"
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 45
+                      }
+                    },
+                    "default": {
+                      "focusX": 50,
+                      "focusY": 50,
+                      "fit": "cover",
+                      "size": "medium",
+                      "shape": "auto",
+                      "corners": "auto",
+                      "overlay": 45
+                    },
+                    "required": [
+                      "focusX",
+                      "focusY",
+                      "fit",
+                      "size",
+                      "shape",
+                      "corners",
+                      "overlay"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
@@ -537,7 +1176,10 @@
                   "buttonLabel",
                   "buttonHref",
                   "tone",
-                  "image"
+                  "image",
+                  "imageSide",
+                  "imageStyle",
+                  "design"
                 ]
               }
             },
@@ -594,6 +1236,199 @@
                       "right"
                     ],
                     "default": "left"
+                  },
+                  "imageStyle": {
+                    "type": "object",
+                    "properties": {
+                      "focusX": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "focusY": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "cover",
+                          "contain"
+                        ],
+                        "default": "cover"
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "medium"
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "square",
+                          "portrait",
+                          "tall",
+                          "landscape",
+                          "wide",
+                          "circle"
+                        ],
+                        "default": "auto"
+                      },
+                      "corners": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "large"
+                        ],
+                        "default": "auto"
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 45
+                      }
+                    },
+                    "default": {
+                      "focusX": 50,
+                      "focusY": 50,
+                      "fit": "cover",
+                      "size": "medium",
+                      "shape": "auto",
+                      "corners": "auto",
+                      "overlay": 45
+                    },
+                    "required": [
+                      "focusX",
+                      "focusY",
+                      "fit",
+                      "size",
+                      "shape",
+                      "corners",
+                      "overlay"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
@@ -601,7 +1436,9 @@
                   "title",
                   "body",
                   "image",
-                  "imageSide"
+                  "imageSide",
+                  "imageStyle",
+                  "design"
                 ]
               }
             },
@@ -645,20 +1482,177 @@
                           "type": "string",
                           "maxLength": 120,
                           "default": ""
+                        },
+                        "focusX": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "default": 50
+                        },
+                        "focusY": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "default": 50
                         }
                       },
                       "required": [
                         "image",
-                        "alt"
+                        "alt",
+                        "focusX",
+                        "focusY"
                       ]
                     },
                     "maxItems": 9,
                     "default": []
+                  },
+                  "layout": {
+                    "type": "string",
+                    "enum": [
+                      "grid",
+                      "mosaic",
+                      "strip"
+                    ],
+                    "default": "grid"
+                  },
+                  "columns": {
+                    "type": "string",
+                    "enum": [
+                      "2",
+                      "3",
+                      "4"
+                    ],
+                    "default": "3"
+                  },
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "square",
+                      "portrait",
+                      "landscape",
+                      "wide"
+                    ],
+                    "default": "square"
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "title",
-                  "images"
+                  "images",
+                  "layout",
+                  "columns",
+                  "shape",
+                  "design"
                 ]
               }
             },
@@ -699,12 +1693,124 @@
                     "type": "string",
                     "maxLength": 240,
                     "default": "Bulk orders from 5kg for cafés, offices and resellers."
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "eyebrow",
                   "title",
-                  "text"
+                  "text",
+                  "design"
                 ]
               }
             },
@@ -758,6 +1864,199 @@
                     ],
                     "maxLength": 500,
                     "default": null
+                  },
+                  "imageStyle": {
+                    "type": "object",
+                    "properties": {
+                      "focusX": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "focusY": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "default": 50
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "cover",
+                          "contain"
+                        ],
+                        "default": "cover"
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "medium"
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "square",
+                          "portrait",
+                          "tall",
+                          "landscape",
+                          "wide",
+                          "circle"
+                        ],
+                        "default": "auto"
+                      },
+                      "corners": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "large"
+                        ],
+                        "default": "auto"
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 45
+                      }
+                    },
+                    "default": {
+                      "focusX": 50,
+                      "focusY": 50,
+                      "fit": "cover",
+                      "size": "medium",
+                      "shape": "auto",
+                      "corners": "auto",
+                      "overlay": 45
+                    },
+                    "required": [
+                      "focusX",
+                      "focusY",
+                      "fit",
+                      "size",
+                      "shape",
+                      "corners",
+                      "overlay"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
@@ -765,7 +2064,9 @@
                   "title",
                   "text",
                   "buttonLabel",
-                  "image"
+                  "image",
+                  "imageStyle",
+                  "design"
                 ]
               }
             },
@@ -819,11 +2120,123 @@
                     },
                     "maxItems": 20,
                     "default": []
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "title",
-                  "items"
+                  "items",
+                  "design"
                 ]
               }
             },
@@ -854,10 +2267,122 @@
                     "minLength": 1,
                     "maxLength": 80,
                     "default": "Come smell the roastery."
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
-                  "title"
+                  "title",
+                  "design"
                 ]
               }
             },
@@ -929,12 +2454,124 @@
                         "text": "Order on the website or in Telegram. Delivery or pickup."
                       }
                     ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "eyebrow",
                   "title",
-                  "items"
+                  "items",
+                  "design"
                 ]
               }
             },
@@ -994,11 +2631,123 @@
                     },
                     "maxItems": 9,
                     "default": []
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "title",
-                  "items"
+                  "items",
+                  "design"
                 ]
               }
             },
@@ -1052,11 +2801,123 @@
                     },
                     "maxItems": 4,
                     "default": []
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
                   }
                 },
                 "required": [
                   "title",
-                  "items"
+                  "items",
+                  "design"
                 ]
               }
             },
@@ -1174,6 +3035,170 @@
           "acceptingOrders": {
             "type": "boolean",
             "default": true
+          },
+          "footer": {
+            "type": "object",
+            "properties": {
+              "headline": {
+                "type": "string",
+                "maxLength": 100,
+                "default": "Fresh Ethiopian coffee,\nroasted in Addis Ababa."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 240,
+                "default": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground."
+              },
+              "buttonLabel": {
+                "type": "string",
+                "maxLength": 30,
+                "default": "Order on Telegram"
+              },
+              "buttonHref": {
+                "type": "string",
+                "maxLength": 300,
+                "default": ""
+              },
+              "showOpenNow": {
+                "type": "boolean",
+                "default": true
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 30
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "href": {
+                            "type": "string",
+                            "maxLength": 300
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "href"
+                        ]
+                      },
+                      "maxItems": 8,
+                      "default": []
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "links"
+                  ]
+                },
+                "maxItems": 3,
+                "default": [
+                  {
+                    "title": "Shop",
+                    "links": [
+                      {
+                        "label": "Beans",
+                        "href": "/#beans"
+                      },
+                      {
+                        "label": "Compare roasts",
+                        "href": "/#roast"
+                      },
+                      {
+                        "label": "Business",
+                        "href": "/#business"
+                      },
+                      {
+                        "label": "Visit",
+                        "href": "/#visit"
+                      },
+                      {
+                        "label": "Your bag",
+                        "href": "/bag"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "showPages": {
+                "type": "boolean",
+                "default": true
+              },
+              "showSocials": {
+                "type": "boolean",
+                "default": true
+              },
+              "bigWordmark": {
+                "type": "boolean",
+                "default": true
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 120,
+                "default": "Roasted in Ethiopia."
+              }
+            },
+            "default": {
+              "headline": "Fresh Ethiopian coffee,\nroasted in Addis Ababa.",
+              "text": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground.",
+              "buttonLabel": "Order on Telegram",
+              "buttonHref": "",
+              "showOpenNow": true,
+              "columns": [
+                {
+                  "title": "Shop",
+                  "links": [
+                    {
+                      "label": "Beans",
+                      "href": "/#beans"
+                    },
+                    {
+                      "label": "Compare roasts",
+                      "href": "/#roast"
+                    },
+                    {
+                      "label": "Business",
+                      "href": "/#business"
+                    },
+                    {
+                      "label": "Visit",
+                      "href": "/#visit"
+                    },
+                    {
+                      "label": "Your bag",
+                      "href": "/bag"
+                    }
+                  ]
+                }
+              ],
+              "showPages": true,
+              "showSocials": true,
+              "bigWordmark": true,
+              "note": "Roasted in Ethiopia."
+            },
+            "required": [
+              "headline",
+              "text",
+              "buttonLabel",
+              "buttonHref",
+              "showOpenNow",
+              "columns",
+              "showPages",
+              "showSocials",
+              "bigWordmark",
+              "note"
+            ]
           }
         },
         "required": [
@@ -1191,7 +3216,8 @@
           "deliveryAreas",
           "pickupReadyText",
           "announcement",
-          "acceptingOrders"
+          "acceptingOrders",
+          "footer"
         ]
       },
       "PlacedOrder": {
@@ -5041,7 +7067,7 @@
             "StaffSession": []
           }
         ],
-        "summary": "Save shop settings (live immediately)",
+        "summary": "Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer).",
         "requestBody": {
           "required": true,
           "content": {
@@ -5188,6 +7214,194 @@
           },
           "401": {
             "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; `error.fields` lists the problems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/settings/footer": {
+      "put": {
+        "tags": [
+          "Admin · Website"
+        ],
+        "security": [
+          {
+            "StaffSession": []
+          }
+        ],
+        "summary": "Save only the website footer (live immediately); every other setting is kept as saved",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "default": "Fresh Ethiopian coffee,\nroasted in Addis Ababa."
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 240,
+                    "default": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground."
+                  },
+                  "buttonLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": "Order on Telegram"
+                  },
+                  "buttonHref": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "default": ""
+                  },
+                  "showOpenNow": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 30
+                        },
+                        "links": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "href": {
+                                "type": "string",
+                                "maxLength": 300
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "href"
+                            ]
+                          },
+                          "maxItems": 8,
+                          "default": []
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "links"
+                      ]
+                    },
+                    "maxItems": 3,
+                    "default": [
+                      {
+                        "title": "Shop",
+                        "links": [
+                          {
+                            "label": "Beans",
+                            "href": "/#beans"
+                          },
+                          {
+                            "label": "Compare roasts",
+                            "href": "/#roast"
+                          },
+                          {
+                            "label": "Business",
+                            "href": "/#business"
+                          },
+                          {
+                            "label": "Visit",
+                            "href": "/#visit"
+                          },
+                          {
+                            "label": "Your bag",
+                            "href": "/bag"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "showPages": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "showSocials": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "bigWordmark": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "default": "Roasted in Ethiopia."
+                  }
+                },
+                "required": [
+                  "headline",
+                  "text",
+                  "buttonLabel",
+                  "buttonHref",
+                  "showOpenNow",
+                  "columns",
+                  "showPages",
+                  "showSocials",
+                  "bigWordmark",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the Telegram session is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (sold out, closed, invalid status change, duplicate)",
             "content": {
               "application/json": {
                 "schema": {

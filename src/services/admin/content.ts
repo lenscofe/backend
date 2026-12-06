@@ -1,14 +1,22 @@
 import { and, asc, eq, max, ne, or, sql } from "drizzle-orm";
-import { db } from "../../db";
+import { db, type Tx } from "../../db";
+import { ApiError } from "../../lib/errors";
 import { pageSections, shopSettings, sitePages } from "../../db/schema";
 import { HOME_PAGE, type PageMeta } from "../../lib/content/pages";
 import {
   defaultSectionContent,
   parseSectionContent,
+  RESERVED_ANCHORS,
   type SectionContent,
   type SectionType,
 } from "../../lib/content/sections";
-import { shopSettingsSchema, type ShopSettings } from "../../lib/content/settings";
+import {
+  defaultShopSettings,
+  footerSettingsSchema,
+  shopSettingsInputSchema,
+  shopSettingsSchema,
+  type ShopSettings,
+} from "../../lib/content/settings";
 
 export interface DraftSection {
   id: string;
@@ -100,14 +108,43 @@ export async function addSection(type: SectionType, userId: string, page = "home
 export async function updateSectionDraft(id: string, rawContent: unknown, visible: boolean, userId: string) {
   const row = await db.query.pageSections.findFirst({
     where: eq(pageSections.id, id),
-    columns: { type: true },
+    columns: { type: true, page: true },
   });
   if (!row) throw new Error("Section not found");
   const content = parseSectionContent(row.type, rawContent);
-  await db
-    .update(pageSections)
-    .set({ draftContent: content, draftVisible: visible, updatedBy: userId })
-    .where(eq(pageSections.id, id));
+  const anchor = content.design.anchor;
+  if (RESERVED_ANCHORS.has(anchor))
+    throw anchorError("This name is already used by the website. Pick another.");
+  await db.transaction(async (tx) => {
+    if (anchor) {
+      // A link name (#story) must be unique on its page, or links would only reach the first section.
+      // The lock makes link-name checks on one page take turns, so two saves can't both take a name.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`lens-anchor:${row.page}`}))`);
+      const [clash] = await tx
+        .select({ id: pageSections.id })
+        .from(pageSections)
+        .where(
+          and(
+            eq(pageSections.page, row.page),
+            ne(pageSections.id, id),
+            eq(pageSections.draftDeleted, false),
+            sql`${pageSections.draftContent}->'design'->>'anchor' = ${anchor}`,
+          ),
+        )
+        .limit(1);
+      if (clash) throw anchorError("Another section on this page already uses this link name. Pick another.");
+    }
+    await tx
+      .update(pageSections)
+      .set({ draftContent: content, draftVisible: visible, updatedBy: userId })
+      .where(eq(pageSections.id, id));
+  });
+}
+
+function anchorError(message: string) {
+  return new ApiError(422, "validation_failed", "Please check the highlighted fields.", {
+    "design.anchor": message,
+  });
 }
 
 export async function setSectionVisibility(id: string, visible: boolean, userId: string) {
@@ -203,13 +240,50 @@ export async function discardDrafts(page = "home") {
   });
 }
 
+/**
+ * Locks the settings row for the rest of the transaction (creating it first if needed) and returns
+ * its saved data. Shop info and the footer are saved separately, each changing only its own part
+ * under this lock, so two saves at the same moment can't undo each other.
+ */
+async function lockSettingsRow(tx: Tx): Promise<unknown> {
+  await tx.insert(shopSettings).values({ id: 1, data: defaultShopSettings }).onConflictDoNothing();
+  const [row] = await tx.select().from(shopSettings).where(eq(shopSettings.id, 1)).for("update");
+  return row?.data;
+}
+
+/** Saves Shop info. The footer always stays as saved (it has its own save). */
 export async function saveShopSettings(input: unknown, userId: string): Promise<ShopSettings> {
-  const data = shopSettingsSchema.parse(input);
-  await db
-    .insert(shopSettings)
-    .values({ id: 1, data, updatedBy: userId })
-    .onConflictDoUpdate({ target: shopSettings.id, set: { data, updatedBy: userId } });
-  return data;
+  const shopInfo = shopSettingsInputSchema.parse(input);
+  return db.transaction(async (tx) => {
+    const raw = (await lockSettingsRow(tx)) as { footer?: unknown } | undefined;
+    // Read the footer on its own, so a bad value elsewhere in the saved copy can't throw it away.
+    const saved = footerSettingsSchema.safeParse(raw?.footer ?? {});
+    const data: ShopSettings = {
+      ...shopInfo,
+      footer: saved.success ? saved.data : defaultShopSettings.footer,
+    };
+    await tx.update(shopSettings).set({ data, updatedBy: userId }).where(eq(shopSettings.id, 1));
+    return data;
+  });
+}
+
+/** Saves only the footer, keeping every Shop info field as saved. */
+export async function saveFooterSettings(input: unknown, userId: string): Promise<ShopSettings> {
+  const footer = footerSettingsSchema.parse(input);
+  return db.transaction(async (tx) => {
+    const saved = shopSettingsSchema.safeParse(await lockSettingsRow(tx));
+    if (!saved.success) {
+      // Never fill the rest with defaults: that would reset the delivery fee and contact details.
+      throw new ApiError(
+        409,
+        "conflict",
+        "The footer wasn't saved because the saved shop settings can't be read. Ask a developer to check them.",
+      );
+    }
+    const data: ShopSettings = { ...saved.data, footer };
+    await tx.update(shopSettings).set({ data, updatedBy: userId }).where(eq(shopSettings.id, 1));
+    return data;
+  });
 }
 
 /* ── Custom pages ──────────────────────────────────────── */

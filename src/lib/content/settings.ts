@@ -1,4 +1,56 @@
 import { z } from "zod";
+import { link } from "./sections";
+
+const footerLinkSchema = z.object({
+  label: z.string().trim().min(1, "Required").max(40),
+  href: link.refine((v) => v !== "", { message: "Required" }),
+});
+
+const DEFAULT_FOOTER_COLUMNS = [
+  {
+    title: "Shop",
+    links: [
+      { label: "Beans", href: "/#beans" },
+      { label: "Compare roasts", href: "/#roast" },
+      { label: "Business", href: "/#business" },
+      { label: "Visit", href: "/#visit" },
+      { label: "Your bag", href: "/bag" },
+    ],
+  },
+];
+
+/** Everything the website footer shows besides contact details (those come from the settings above). */
+export const footerSettingsSchema = z.object({
+  /** Big line at the top of the footer. Line breaks are kept. */
+  headline: z.string().trim().max(100).default("Fresh Ethiopian coffee,\nroasted in Addis Ababa."),
+  text: z
+    .string()
+    .trim()
+    .max(240)
+    .default("Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground."),
+  buttonLabel: z.string().trim().max(30).default("Order on Telegram"),
+  /** Empty = open the Telegram Mini App (when the bot is set up). */
+  buttonHref: link.default(""),
+  /** Shows "Open now" / "Closed now" when the opening hours can be read, e.g. "Mon–Sat · 8:00–19:00". */
+  showOpenNow: z.boolean().default(true),
+  columns: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1, "Required").max(30),
+        links: z.array(footerLinkSchema).max(8).default([]),
+      }),
+    )
+    .max(3)
+    .default(DEFAULT_FOOTER_COLUMNS),
+  /** Adds a column with the custom pages (e.g. Our story). */
+  showPages: z.boolean().default(true),
+  showSocials: z.boolean().default(true),
+  /** The full-width LENS logo at the bottom. */
+  bigWordmark: z.boolean().default(true),
+  note: z.string().trim().max(120).default("Roasted in Ethiopia."),
+});
+
+export type FooterSettings = z.infer<typeof footerSettingsSchema>;
 
 export const shopSettingsSchema = z.object({
   shopName: z.string().trim().min(1).max(60).default("LENS Coffee"),
@@ -37,7 +89,15 @@ export const shopSettingsSchema = z.object({
     })
     .default({ enabled: false, text: "" }),
   acceptingOrders: z.boolean().default(true),
+  footer: footerSettingsSchema.default(footerSettingsSchema.parse({})),
 });
+
+/**
+ * What "save Shop info" accepts: everything but the footer, which has its own save
+ * (PUT /admin/settings/footer). A `footer` sent here is dropped and the saved one kept, so an admin
+ * tab opened before the footer screen existed can't put back the footer it loaded.
+ */
+export const shopSettingsInputSchema = shopSettingsSchema.omit({ footer: true });
 
 export type ShopSettings = z.infer<typeof shopSettingsSchema>;
 

@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const text = (max: number) => z.string().trim().max(max);
 const optionalImage = z.string().trim().max(500).nullable().default(null);
-const link = z
+export const link = z
   .string()
   .trim()
   .max(300)
@@ -16,8 +16,100 @@ const link = z
     message: "Link must start with /, # or https://",
   });
 
+/* ── Shared design controls ──────────────────────────────────────────
+ * Every section carries a `design` object. Every field defaults to "auto", which renders the
+ * section exactly as it looked before these controls existed, so saved content keeps its look.
+ */
+export const BACKGROUNDS = [
+  "auto",
+  "black",
+  "charcoal",
+  "light",
+  "white",
+  "orange",
+  "gold",
+  "image",
+] as const;
+/**
+ * Ids the website already uses (skip link, built-in sections, menu); a link name can't repeat them.
+ * Checked when a section is saved, not in the schema: the live site parses published content with
+ * the schema, so adding a name here later must not make published sections disappear.
+ */
+export const RESERVED_ANCHORS: ReadonlySet<string> = new Set([
+  "main",
+  "beans",
+  "roast",
+  "business",
+  "telegram",
+  "visit",
+  "mobile-menu",
+]);
+
+export const sectionDesignSchema = z
+  .object({
+    background: z.enum(BACKGROUNDS).default("auto"),
+    /** Storage key; used when background = "image". */
+    backgroundImage: optionalImage,
+    /** How dark the layer over a background image is, in percent. */
+    overlay: z.number().int().min(0).max(90).default(55),
+    spacing: z.enum(["auto", "none", "small", "medium", "large", "xlarge"]).default("auto"),
+    align: z.enum(["auto", "left", "center"]).default("auto"),
+    headingSize: z.enum(["auto", "small", "large", "xlarge"]).default("auto"),
+    animation: z.enum(["auto", "fade", "zoom", "none"]).default("auto"),
+    /** Lets links like #story jump to this section. */
+    anchor: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(40)
+      .regex(/^[a-z0-9-]*$/, "Use lowercase letters, numbers and dashes only")
+      .default(""),
+    hideOn: z.enum(["none", "mobile", "desktop"]).default("none"),
+  })
+  .default({
+    background: "auto",
+    backgroundImage: null,
+    overlay: 55,
+    spacing: "auto",
+    align: "auto",
+    headingSize: "auto",
+    animation: "auto",
+    anchor: "",
+    hideOn: "none",
+  });
+export type SectionDesign = z.infer<typeof sectionDesignSchema>;
+
+/** How a section's main image sits in its frame. "auto" keeps each section's original look. */
+export const imageStyleSchema = z
+  .object({
+    /** Focus point in percent from the left / top: the part of the photo that is never cropped. */
+    focusX: z.number().int().min(0).max(100).default(50),
+    focusY: z.number().int().min(0).max(100).default(50),
+    fit: z.enum(["cover", "contain"]).default("cover"),
+    size: z.enum(["small", "medium", "large", "xlarge"]).default("medium"),
+    shape: z.enum(["auto", "square", "portrait", "tall", "landscape", "wide", "circle"]).default("auto"),
+    corners: z.enum(["auto", "none", "small", "large"]).default("auto"),
+    /** Darkness over the photo when it fills the section (hero "Full-screen photo"). */
+    overlay: z.number().int().min(0).max(90).default(45),
+  })
+  .default({
+    focusX: 50,
+    focusY: 50,
+    fit: "cover",
+    size: "medium",
+    shape: "auto",
+    corners: "auto",
+    overlay: 45,
+  });
+export type ImageStyle = z.infer<typeof imageStyleSchema>;
+
+const focus = z.number().int().min(0).max(100).default(50);
+
+/** A section's own fields plus the shared design controls. */
+const section = <T extends z.ZodRawShape>(shape: T) => z.object({ ...shape, design: sectionDesignSchema });
+
 export const sectionSchemas = {
-  hero: z.object({
+  hero: section({
     eyebrow: text(60).default("New harvest"),
     title: text(80).min(1).default("Yirgacheffe."),
     subtitle: text(160).default("Bright. Floral. Ridiculously fresh."),
@@ -26,16 +118,21 @@ export const sectionSchemas = {
     secondaryLabel: text(30).default("Learn more"),
     secondaryHref: link.default("#beans"),
     image: optionalImage,
+    /** centered = text above a framed photo; split = text beside the photo; cover = photo fills the section. */
+    layout: z.enum(["centered", "split", "cover"]).default("centered"),
+    imageStyle: imageStyleSchema,
   }),
-  product_tiles: z.object({
+  product_tiles: section({
     title: text(80).default("Choose your origin."),
     /** Product slugs to show, in order. Empty = all active products. */
     productSlugs: z.array(z.string().max(80)).max(12).default([]),
+    /** carousel = one row that scrolls sideways (title shown); grid = tiles that wrap (title for screen readers). */
+    layout: z.enum(["carousel", "grid"]).default("carousel"),
   }),
-  roast_compare: z.object({
+  roast_compare: section({
     title: text(80).min(1).default("Which roast is right for you?"),
   }),
-  banner: z.object({
+  banner: section({
     eyebrow: text(60).default(""),
     title: text(100).min(1).default("Something new is brewing."),
     text: text(240).default(""),
@@ -43,44 +140,54 @@ export const sectionSchemas = {
     buttonHref: link.default(""),
     tone: z.enum(["dark", "light", "accent", "gold"]).default("dark"),
     image: optionalImage,
+    imageSide: z.enum(["left", "right"]).default("right"),
+    imageStyle: imageStyleSchema,
   }),
-  text_image: z.object({
+  text_image: section({
     eyebrow: text(60).default(""),
     title: text(100).min(1).default("Our story."),
     body: text(1500).default(""),
     image: optionalImage,
     imageSide: z.enum(["left", "right"]).default("left"),
+    imageStyle: imageStyleSchema,
   }),
-  gallery: z.object({
+  gallery: section({
     title: text(80).default(""),
     images: z
-      .array(z.object({ image: z.string().max(500), alt: text(120).default("") }))
+      .array(
+        z.object({ image: z.string().max(500), alt: text(120).default(""), focusX: focus, focusY: focus }),
+      )
       .max(9)
       .default([]),
+    /** grid = even tiles; mosaic = first photo large; strip = one row that scrolls sideways. */
+    layout: z.enum(["grid", "mosaic", "strip"]).default("grid"),
+    columns: z.enum(["2", "3", "4"]).default("3"),
+    shape: z.enum(["square", "portrait", "landscape", "wide"]).default("square"),
   }),
-  business: z.object({
+  business: section({
     eyebrow: text(60).default("LENS for Business"),
     title: text(80).min(1).default("Your café. Our beans."),
     text: text(240).default("Bulk orders from 5kg for cafés, offices and resellers."),
   }),
-  telegram: z.object({
+  telegram: section({
     eyebrow: text(60).default("LENS on Telegram"),
     title: text(80).min(1).default("Order in two taps."),
     text: text(200).default("Delivery or pickup. Live order updates in chat."),
     buttonLabel: text(30).default("Open the Mini App"),
     image: optionalImage,
+    imageStyle: imageStyleSchema,
   }),
-  faq: z.object({
+  faq: section({
     title: text(80).default("Questions."),
     items: z
       .array(z.object({ q: text(200).min(1), a: text(1000).min(1) }))
       .max(20)
       .default([]),
   }),
-  visit: z.object({
+  visit: section({
     title: text(80).min(1).default("Come smell the roastery."),
   }),
-  features: z.object({
+  features: section({
     eyebrow: text(60).default(""),
     title: text(100).default("Why LENS."),
     items: z
@@ -95,7 +202,7 @@ export const sectionSchemas = {
         { title: "Delivered to your door", text: "Order on the website or in Telegram. Delivery or pickup." },
       ]),
   }),
-  testimonials: z.object({
+  testimonials: section({
     title: text(80).default("What people say."),
     items: z
       .array(
@@ -108,7 +215,7 @@ export const sectionSchemas = {
       .max(9)
       .default([]),
   }),
-  stats: z.object({
+  stats: section({
     title: text(80).default(""),
     items: z
       .array(z.object({ value: text(20).min(1, "Required"), label: text(60).min(1, "Required") }))
