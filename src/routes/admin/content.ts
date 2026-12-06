@@ -1,8 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { ZodError } from "zod";
 import { createPageSchema, HOME_PAGE, pageKeySchema, pageMetaSchema } from "../../lib/content/pages";
-import { SECTION_META, SECTION_TYPES, sectionSummary, type SectionContent } from "../../lib/content/sections";
-import { shopSettingsSchema } from "../../lib/content/settings";
+import { parseSectionContent, SECTION_META, SECTION_TYPES, sectionSummary } from "../../lib/content/sections";
+import { footerSettingsSchema, shopSettingsInputSchema } from "../../lib/content/settings";
 import { ApiError } from "../../lib/errors";
 import { fieldErrors } from "../../lib/validation";
 import type { StaffEnv } from "../../middleware/auth";
@@ -34,6 +34,7 @@ import {
   pageExists,
   pendingChangeCount,
   publishPage,
+  saveFooterSettings,
   saveShopSettings,
   setSectionVisibility,
   updatePageMeta,
@@ -139,11 +140,19 @@ adminContentRoutes.openapi(
   async (c) => {
     const s = await getDraftSection(c.req.valid("param").id);
     if (!s) throw new ApiError(404, "not_found", "Section not found");
+    // Fill in defaults for fields added after the draft was saved (e.g. design controls), so the
+    // editor always starts from a complete shape. A draft that no longer parses is returned as is.
+    let content = s.content;
+    try {
+      content = parseSectionContent(s.type, s.content);
+    } catch {
+      /* keep the stored draft */
+    }
     return c.json(
       {
         ...s,
-        content: s.content as Record<string, unknown>,
-        previews: mediaPreviews(s.content as SectionContent),
+        content: content as Record<string, unknown>,
+        previews: mediaPreviews(content),
       },
       200,
     );
@@ -370,12 +379,30 @@ adminContentRoutes.openapi(
     path: "/settings",
     tags,
     security,
-    summary: "Save shop settings (live immediately)",
-    request: body(shopSettingsSchema),
+    summary:
+      "Save shop settings (live immediately). Leave `footer` out to keep the saved footer (the footer has its own save).",
+    request: body(shopSettingsInputSchema),
     responses: { 200: json(ShopSettingsSchema), ...errors(401, 422) },
   }),
   async (c) => {
     const saved = await saveShopSettings(c.req.valid("json"), c.var.staff.user.id);
+    revalidateWeb(TAGS.settings);
+    return c.json(saved, 200);
+  },
+);
+
+adminContentRoutes.openapi(
+  createRoute({
+    method: "put",
+    path: "/settings/footer",
+    tags,
+    security,
+    summary: "Save only the website footer (live immediately); every other setting is kept as saved",
+    request: body(footerSettingsSchema),
+    responses: { 200: json(ShopSettingsSchema), ...errors(401, 409, 422) },
+  }),
+  async (c) => {
+    const saved = await saveFooterSettings(c.req.valid("json"), c.var.staff.user.id);
     revalidateWeb(TAGS.settings);
     return c.json(saved, 200);
   },
