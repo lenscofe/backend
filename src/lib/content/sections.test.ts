@@ -128,4 +128,41 @@ describe("footer settings", () => {
     expect("footer" in shopSettingsInputSchema.parse({ shopName: "LENS Coffee" })).toBe(false);
     expect("footer" in shopSettingsInputSchema.parse({ footer: { headline: "Old tab" } })).toBe(false);
   });
+
+  it("the 3D coffee story starts on the first coffee and drops an old sky photo", () => {
+    const c = defaultSectionContent("origin_3d");
+    expect(c.productSlug).toBe("");
+    expect("image" in parseSectionContent("origin_3d", { image: "/x.jpg" })).toBe(false);
+    expect(c.title.length).toBeGreaterThan(0);
+    expect(c.design.background).toBe("auto");
+    expect(() => parseSectionContent("origin_3d", { title: "" })).toThrow();
+  });
+
+  it("lets staff choose the 3D story's coffees, chapters and words, defaulting to today's story", () => {
+    const c = defaultSectionContent("origin_3d");
+    expect(c.productSlugs).toEqual([]);
+    expect([c.chapterStep, c.chapterFacts, c.chapterStorm, c.chapterBrew, c.chapterLineup]).toEqual([
+      "on",
+      "on",
+      "on",
+      "on",
+      "on",
+    ]);
+    expect(c.brewWord1).toBe("Ground.");
+    expect(c.lineupTitle).toBe("");
+    const edited = parseSectionContent("origin_3d", {
+      productSlugs: ["guji", "sidama"],
+      chapterStorm: "off",
+      brewWord2: "Brewed slowly.",
+    });
+    expect(edited.productSlugs).toEqual(["guji", "sidama"]);
+    expect(
+      parseSectionContent("origin_3d", { productSlugs: ["guji", "guji", "sidama"] }).productSlugs,
+    ).toEqual(["guji", "sidama"]);
+    expect(edited.chapterStorm).toBe("off");
+    expect(edited.brewWord2).toBe("Brewed slowly.");
+    // A chapter is on or off, nothing else; a step's word can't be empty.
+    expect(() => parseSectionContent("origin_3d", { chapterBrew: "maybe" })).toThrow();
+    expect(() => parseSectionContent("origin_3d", { brewWord1: "" })).toThrow();
+  });
 });
