@@ -113,13 +113,43 @@ App hosting has no shell, so run the staff tool from your computer against the d
 - **Migrations:** they run automatically when the new API version starts. Keep schema changes additive, because the old version keeps serving until the new one is healthy.
 - **Rollback:** redeploy the previous commit from the app's deploy history.
 
-## Custom domain (later)
+## Custom domain: lenscofe.com
 
-With your own domain, use `lenscoffee.et` for the website and `api.`, `admin.` and `tg.` subdomains for the other three apps:
-1. **Add the domains:** in each app's settings, add its domain, then add the TXT and A (or CNAME) records AletCloud shows.
-2. **Update the API's variables:** change the four `*_URL` values and `WEB_REVALIDATE_URL` to the new addresses.
-3. **Update the frontend defaults:** change the address defaults in the three frontend Dockerfiles (`NEXT_PUBLIC_*`, `VITE_*`), and redeploy.
-4. **Update Telegram:** change the Mini App URL in BotFather and re-run `npm run bot:webhook`.
+The domain is **lenscofe.com** (bought December 2026). Nothing below has been done yet: do it
+when the AletCloud deploy is healthy, one app at a time, and check each before the next.
+
+| Address | App | Notes |
+|---|---|---|
+| `lenscofe.com` | `lenscofeweb` | The website |
+| `www.lenscofe.com` | `lenscofeweb` | Same app; it should send visitors on to `lenscofe.com` |
+| `api.lenscofe.com` | `lenscofe-api` | Orders, admin data, Telegram webhook |
+| `admin.lenscofe.com` | `lenscofe-admin` | Staff dashboard |
+| `tg.lenscofe.com` | `lenscofe-tg` | Telegram Mini App |
+
+1. **Add the domains:** in each app's settings, add its address from the table, then create the
+   TXT (ownership) and A or CNAME records AletCloud shows, at the registrar where lenscofe.com is
+   managed. Wait until AletCloud shows each certificate as issued.
+2. **Update the API's variables** (`lenscofe-api`), then redeploy it:
+   ```
+   PUBLIC_API_URL=https://api.lenscofe.com
+   WEB_URL=https://lenscofe.com
+   ADMIN_URL=https://admin.lenscofe.com
+   MINIAPP_URL=https://tg.lenscofe.com
+   WEB_REVALIDATE_URL=https://lenscofe.com/api/revalidate
+   ```
+3. **Update the frontends** and redeploy each:
+   - website (`lenscofeweb`): `NEXT_PUBLIC_SITE_URL=https://lenscofe.com`,
+     `NEXT_PUBLIC_API_URL=https://api.lenscofe.com`, `API_URL=https://api.lenscofe.com`
+   - admin (`lenscofe-admin`): `VITE_API_URL=https://api.lenscofe.com`, `VITE_WEB_URL=https://lenscofe.com`
+   - Mini App (`lenscofe-tg`): `VITE_API_URL=https://api.lenscofe.com`, `VITE_WEB_URL=https://lenscofe.com`
+   The Dockerfiles' address defaults still point at the `*.app.aletcloud.com` addresses; change
+   them in the same release, so a later deploy without the variables can't fall back to them.
+4. **Bucket CORS:** add `https://admin.lenscofe.com` to `AllowedOrigins` (keep the old admin
+   address until the switch is done), so staff can still upload photos.
+5. **Telegram:** in BotFather set the Mini App URL to `https://tg.lenscofe.com`, then re-run
+   `npm run bot:webhook` so the webhook points at `https://api.lenscofe.com`.
+6. **Check:** `https://api.lenscofe.com/health`, the website, an admin sign-in and a test order.
+   Keep the old `*.app.aletcloud.com` addresses working until everything above passes.
 
 ## Costs (AletCloud list prices, before VAT)
 

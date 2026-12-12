@@ -16,6 +16,7 @@ export const sectionType = pgEnum("section_type", [
   "features",
   "testimonials",
   "stats",
+  "origin_3d",
 ]);
 
 /**

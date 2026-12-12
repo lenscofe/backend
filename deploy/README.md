@@ -6,10 +6,10 @@ This guide takes the four LENS apps from zero to live on [AletCloud](https://ale
 
 ```
                     ┌────────────────────── AletCloud VPS ──────────────────────┐
-lenscoffee.et ────► │                    ┌─► web      (Next.js, :3000)          │
-admin.lenscoffee.et►│  Caddy (HTTPS) ────┼─► admin    (static, :80)             │
-tg.lenscoffee.et ──►│   :80 / :443       ├─► miniapp  (static, :80)             │
-api.lenscoffee.et ─►│                    └─► api      (Hono, :4000) ──┐         │
+lenscofe.com ────► │                    ┌─► web      (Next.js, :3000)          │
+admin.lenscofe.com►│  Caddy (HTTPS) ────┼─► admin    (static, :80)             │
+tg.lenscofe.com ──►│   :80 / :443       ├─► miniapp  (static, :80)             │
+api.lenscofe.com ─►│                    └─► api      (Hono, :4000) ──┐         │
                     └─────────────────────────────────────────────────┼─────────┘
                                  AletCloud managed PostgreSQL ◄────────┤
                                  AletCloud object storage (S3) ◄───────┘
@@ -21,7 +21,7 @@ api.lenscoffee.et ─►│                    └─► api      (Hono, :4000) 
 | Apps | **Cloud VPS**, Ubuntu 24.04. 2 vCPU / 4 GB recommended; 1 vCPU / 2 GB works but builds are slow | Docker runs all four apps and Caddy |
 | Database | **Managed PostgreSQL** 15+ | Daily snapshots by AletCloud, plus our own nightly dump |
 | Images | **Object storage** (S3-compatible), one public-read bucket | Staff upload product and homepage images straight from the admin |
-| Domain | Any registrar | For example `lenscoffee.et`, with the subdomains `www`, `api`, `admin` and `tg` |
+| Domain | Any registrar | For example `lenscofe.com`, with the subdomains `www`, `api`, `admin` and `tg` |
 
 **Confirm with AletCloud support first:**
 1. Outbound HTTPS to `api.telegram.org` is allowed. The bot needs it.
@@ -42,7 +42,7 @@ api.lenscoffee.et ─►│                    └─► api      (Hono, :4000) 
 2. Note the **endpoint** (e.g. `https://s3.aletcloud.com`) and the **public URL** of the bucket's objects (e.g. `https://s3.aletcloud.com/lens-media`).
 3. Allow uploads from the admin (CORS). The admin uploads images straight from the browser. `./deploy.sh --seed` applies this rule automatically; if AletCloud only accepts CORS rules in its console, add it there:
    ```json
-   [{ "AllowedOrigins": ["https://admin.lenscoffee.et"], "AllowedMethods": ["POST", "GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
+   [{ "AllowedOrigins": ["https://admin.lenscofe.com"], "AllowedMethods": ["POST", "GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
    ```
 4. Make objects publicly readable. `./deploy.sh --seed` applies a public-read policy; if AletCloud manages this in the console, set it there instead.
 
@@ -50,11 +50,11 @@ api.lenscoffee.et ─►│                    └─► api      (Hono, :4000) 
 1. Create an Ubuntu 24.04 VPS and add your SSH key. In the firewall, open only ports 22, 80 and 443.
 2. Point the DNS records at the VPS's public IP:
    ```
-   A  lenscoffee.et        → <VPS IP>
-   A  www.lenscoffee.et    → <VPS IP>
-   A  api.lenscoffee.et    → <VPS IP>
-   A  admin.lenscoffee.et  → <VPS IP>
-   A  tg.lenscoffee.et     → <VPS IP>
+   A  lenscofe.com        → <VPS IP>
+   A  www.lenscofe.com    → <VPS IP>
+   A  api.lenscofe.com    → <VPS IP>
+   A  admin.lenscofe.com  → <VPS IP>
+   A  tg.lenscofe.com     → <VPS IP>
    ```
 
 ## 2. Prepare the server
@@ -113,10 +113,10 @@ The script runs these steps in order:
 5. Waits until every service is healthy.
 
 Then:
-1. Open `https://admin.lenscoffee.et` and sign in with the seed account.
+1. Open `https://admin.lenscofe.com` and sign in with the seed account.
 2. Rotate that password right away:
    ```bash
-   docker compose --env-file lens.env run --rm --no-deps api node dist/scripts/staff.js reset-password owner@lenscoffee.et
+   docker compose --env-file lens.env run --rm --no-deps api node dist/scripts/staff.js reset-password owner@lenscofe.com
    ```
 3. Delete `SEED_ADMIN_PASSWORD` from `lens.env`.
 
@@ -125,7 +125,7 @@ Then:
 1. **Create the bot:**
    - In Telegram, message **@BotFather**, send `/newbot`, and pick a name such as `LENS Coffee` / `lens_coffee_bot`.
    - Put the token in `TELEGRAM_BOT_TOKEN`.
-2. **Set the Mini App URL:** in BotFather go to `/mybots` → your bot → **Bot Settings** → **Configure Mini App**, and set the URL to `https://tg.lenscoffee.et`.
+2. **Set the Mini App URL:** in BotFather go to `/mybots` → your bot → **Bot Settings** → **Configure Mini App**, and set the URL to `https://tg.lenscofe.com`.
 3. **Apply the change:** run `./deploy.sh` (it restarts the API with the token), then register the webhook and the "Shop" menu button:
    ```bash
    docker compose --env-file lens.env run --rm --no-deps api node dist/scripts/set-telegram-webhook.js
@@ -143,11 +143,11 @@ Then:
 
 ```bash
 alias lens-api='docker compose --env-file /srv/lens/backend/deploy/lens.env -f /srv/lens/backend/deploy/docker-compose.yml run --rm --no-deps api'
-lens-api node dist/scripts/staff.js add hana@lenscoffee.et "Hana Bekele"         # role: staff
-lens-api node dist/scripts/staff.js add owner2@lenscoffee.et "Owner Name" owner
+lens-api node dist/scripts/staff.js add hana@lenscofe.com "Hana Bekele"         # role: staff
+lens-api node dist/scripts/staff.js add owner2@lenscofe.com "Owner Name" owner
 lens-api node dist/scripts/staff.js list
-lens-api node dist/scripts/staff.js reset-password hana@lenscoffee.et            # also signs them out everywhere
-lens-api node dist/scripts/staff.js remove hana@lenscoffee.et
+lens-api node dist/scripts/staff.js reset-password hana@lenscofe.com            # also signs them out everywhere
+lens-api node dist/scripts/staff.js remove hana@lenscofe.com
 ```
 
 `add` and `reset-password` print a random password once. Share it privately.
@@ -190,8 +190,8 @@ Migrations only move forward. Keep schema changes compatible with the previous r
 **Images:** turn on bucket versioning if AletCloud offers it.
 
 **Uptime:** monitor both URLs with UptimeRobot or Better Stack:
-- `https://api.lenscoffee.et/health` returns 503 if the database is unreachable.
-- `https://lenscoffee.et/api/health`.
+- `https://api.lenscofe.com/health` returns 503 if the database is unreachable.
+- `https://lenscofe.com/api/health`.
 
 **Logs:**
 ```bash

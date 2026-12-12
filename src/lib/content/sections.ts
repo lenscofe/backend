@@ -108,6 +108,9 @@ const focus = z.number().int().min(0).max(100).default(50);
 /** A section's own fields plus the shared design controls. */
 const section = <T extends z.ZodRawShape>(shape: T) => z.object({ ...shape, design: sectionDesignSchema });
 
+/** A story chapter: shown or switched off. */
+const chapterSwitch = z.enum(["on", "off"]).default("on");
+
 export const sectionSchemas = {
   hero: section({
     eyebrow: text(60).default("New harvest"),
@@ -222,6 +225,43 @@ export const sectionSchemas = {
       .max(4)
       .default([]),
   }),
+  /**
+   * The homepage's 3D coffee story, told as visitors scroll: every coffee's bag on a turning
+   * ring, then the coffee in focus steps out, shows its facts, is brewed in a jebena and poured
+   * into a cini, and ends in a lineup to buy from. All of it comes from the coffees themselves,
+   * so nothing here is invented; staff write only the opening headline.
+   */
+  origin_3d: section({
+    eyebrow: text(60).default("From the highlands"),
+    title: text(80).min(1).default("Grown where the clouds sit."),
+    text: text(200).default(""),
+    /** Coffees in the story, in this order; empty = every coffee on sale, in shop order. */
+    productSlugs: z
+      .array(z.string().max(80))
+      .max(12)
+      .default([])
+      // Each coffee once (a repeat would show the same bag twice).
+      .transform((slugs) => [...new Set(slugs)]),
+    /** Coffee the ring starts on; empty = the first coffee in the story. */
+    productSlug: text(80).default(""),
+    buttonLabel: text(30).default("See this coffee"),
+    /** Each chapter after the ring can be switched off (it is skipped, and the page is shorter). */
+    chapterStep: chapterSwitch,
+    chapterFacts: chapterSwitch,
+    chapterStorm: chapterSwitch,
+    chapterBrew: chapterSwitch,
+    chapterLineup: chapterSwitch,
+    /** The coffee ceremony's words: a line above, then each step's word and its line. */
+    brewEyebrow: text(60).default("The Ethiopian coffee ceremony"),
+    brewWord1: text(24).min(1).default("Ground."),
+    brewLine1: text(160).default("Roasted beans, ground fresh."),
+    brewWord2: text(24).min(1).default("Brewed."),
+    brewLine2: text(160).default("In a clay jebena, the way coffee is made at home across Ethiopia."),
+    brewWord3: text(24).min(1).default("Poured."),
+    brewLine3: text(160).default("From high, into a small cini. Three rounds follow: abol, tona and baraka."),
+    /** The lineup's heading; empty = automatic ("Four coffees. One roastery."). */
+    lineupTitle: text(80).default(""),
+  }),
 } as const;
 
 export type SectionType = keyof typeof sectionSchemas;
@@ -244,6 +284,10 @@ export const SECTION_META: Record<SectionType, { label: string; description: str
   features: { label: "Features", description: "Three to six short selling points" },
   testimonials: { label: "Testimonials", description: "Customer quotes" },
   stats: { label: "Numbers", description: "Up to four big numbers, e.g. 2,300 m altitude" },
+  origin_3d: {
+    label: "3D coffee story",
+    description: "Every coffee's 3D bag, from a turning ring to a poured cup, as people scroll",
+  },
 };
 
 export function defaultSectionContent<T extends SectionType>(type: T): SectionContentMap[T] {

@@ -2926,6 +2926,282 @@
               "type",
               "content"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "origin_3d"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "From the highlands"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "default": "Grown where the clouds sit."
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": ""
+                  },
+                  "productSlugs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "maxItems": 12,
+                    "default": []
+                  },
+                  "productSlug": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": ""
+                  },
+                  "buttonLabel": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "default": "See this coffee"
+                  },
+                  "chapterStep": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "chapterFacts": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "chapterStorm": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "chapterBrew": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "chapterLineup": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "brewEyebrow": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "The Ethiopian coffee ceremony"
+                  },
+                  "brewWord1": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "default": "Ground."
+                  },
+                  "brewLine1": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "default": "Roasted beans, ground fresh."
+                  },
+                  "brewWord2": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "default": "Brewed."
+                  },
+                  "brewLine2": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "default": "In a clay jebena, the way coffee is made at home across Ethiopia."
+                  },
+                  "brewWord3": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "default": "Poured."
+                  },
+                  "brewLine3": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "default": "From high, into a small cini. Three rounds follow: abol, tona and baraka."
+                  },
+                  "lineupTitle": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "default": ""
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "background": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "black",
+                          "charcoal",
+                          "light",
+                          "white",
+                          "orange",
+                          "gold",
+                          "image"
+                        ],
+                        "default": "auto"
+                      },
+                      "backgroundImage": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 500,
+                        "default": null
+                      },
+                      "overlay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 90,
+                        "default": 55
+                      },
+                      "spacing": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "none",
+                          "small",
+                          "medium",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "left",
+                          "center"
+                        ],
+                        "default": "auto"
+                      },
+                      "headingSize": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "small",
+                          "large",
+                          "xlarge"
+                        ],
+                        "default": "auto"
+                      },
+                      "animation": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "fade",
+                          "zoom",
+                          "none"
+                        ],
+                        "default": "auto"
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]*$",
+                        "default": ""
+                      },
+                      "hideOn": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "mobile",
+                          "desktop"
+                        ],
+                        "default": "none"
+                      }
+                    },
+                    "default": {
+                      "background": "auto",
+                      "backgroundImage": null,
+                      "overlay": 55,
+                      "spacing": "auto",
+                      "align": "auto",
+                      "headingSize": "auto",
+                      "animation": "auto",
+                      "anchor": "",
+                      "hideOn": "none"
+                    },
+                    "required": [
+                      "background",
+                      "backgroundImage",
+                      "overlay",
+                      "spacing",
+                      "align",
+                      "headingSize",
+                      "animation",
+                      "anchor",
+                      "hideOn"
+                    ]
+                  }
+                },
+                "required": [
+                  "eyebrow",
+                  "title",
+                  "text",
+                  "productSlugs",
+                  "productSlug",
+                  "buttonLabel",
+                  "chapterStep",
+                  "chapterFacts",
+                  "chapterStorm",
+                  "chapterBrew",
+                  "chapterLineup",
+                  "brewEyebrow",
+                  "brewWord1",
+                  "brewLine1",
+                  "brewWord2",
+                  "brewLine2",
+                  "brewWord3",
+                  "brewLine3",
+                  "lineupTitle",
+                  "design"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "content"
+            ]
           }
         ]
       },
@@ -3951,7 +4227,8 @@
           "visit",
           "features",
           "testimonials",
-          "stats"
+          "stats",
+          "origin_3d"
         ]
       },
       "DraftSection": {
