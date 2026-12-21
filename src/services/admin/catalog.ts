@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../../db";
 import { products, productVariants } from "../../db/schema";
-import { productDetailsSchema } from "../../lib/content/product-details";
+import { bagTextSchema, productDetailsSchema, readProductDetails } from "../../lib/content/product-details";
 
 export async function listProductsForAdmin() {
   return db.query.products.findMany({
@@ -46,7 +46,7 @@ export const productInputSchema = z.object({
   tastingNotes: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   description: z.string().trim().max(2000).default(""),
   /** Omitted = keep the saved details (older admin versions don't send them). */
-  details: productDetailsSchema.optional(),
+  details: productDetailsSchema.extend({ bag: bagTextSchema.optional() }).optional(),
   bagColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #2A1A12"),
   imageKey: nullableText(500),
   sortOrder: z.number().int().min(0).max(999).default(0),
@@ -71,8 +71,23 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 /** Creates or updates a product and its sizes in one transaction. */
 export async function saveProduct(id: string | null, input: ProductInput): Promise<string> {
   return db.transaction(async (tx) => {
-    const { variants, ...fields } = input;
+    const { variants, details, ...rest } = input;
     let productId = id;
+    // An admin from before the bag's words existed doesn't send them: the saved ones stay.
+    const saved =
+      details && !details.bag && productId
+        ? await tx
+            .select({ details: products.details })
+            .from(products)
+            .where(eq(products.id, productId))
+            .for("update")
+        : [];
+    const fields = {
+      ...rest,
+      ...(details && {
+        details: { ...details, bag: details.bag ?? readProductDetails(saved[0]?.details).bag },
+      }),
+    };
     if (productId) {
       await tx.update(products).set(fields).where(eq(products.id, productId));
     } else {

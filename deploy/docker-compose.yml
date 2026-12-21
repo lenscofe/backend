@@ -43,6 +43,7 @@ services:
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
         NEXT_PUBLIC_API_URL: https://api.${DOMAIN}
         NEXT_PUBLIC_MEDIA_URL: ${S3_PUBLIC_URL}
+        NEXT_PUBLIC_ADMIN_URL: https://admin.${DOMAIN} # may frame /preview (the editor's live preview)
         NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
     environment:
       API_URL: http://api:4000

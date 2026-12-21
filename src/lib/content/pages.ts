@@ -21,6 +21,7 @@ export const RESERVED_PAGE_SLUGS = new Set([
   "login",
   "order",
   "orders",
+  "preview",
   "robots",
   "sitemap",
   "static",

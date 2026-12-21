@@ -43,6 +43,8 @@ export const RESERVED_ANCHORS: ReadonlySet<string> = new Set([
   "telegram",
   "visit",
   "mobile-menu",
+  "visit-us",
+  "origin",
 ]);
 
 export const sectionDesignSchema = z
@@ -245,6 +247,10 @@ export const sectionSchemas = {
     /** Coffee the ring starts on; empty = the first coffee in the story. */
     productSlug: text(80).default(""),
     buttonLabel: text(30).default("See this coffee"),
+    /** The stage's big words while a coffee is out (the first word on its own line), and the line
+     * under them. */
+    stageWords: text(24).min(1).default("Coffee Arabica"),
+    stageLine: text(60).default("From the land of origin"),
     /** Each chapter after the ring can be switched off (it is skipped, and the page is shorter). */
     chapterStep: chapterSwitch,
     chapterFacts: chapterSwitch,
@@ -261,6 +267,13 @@ export const sectionSchemas = {
     brewLine3: text(160).default("From high, into a small cini. Three rounds follow: abol, tona and baraka."),
     /** The lineup's heading; empty = automatic ("Four coffees. One roastery."). */
     lineupTitle: text(80).default(""),
+    /** The short origin story after the 3D (an empty line starts a new paragraph). */
+    chapterOrigin: chapterSwitch,
+    originEyebrow: text(40).default("Origin"),
+    originTitle: text(60).min(1).default("Where Arabica began"),
+    originText: text(800).default(
+      "Arabica coffee comes from the forests of Ethiopia. It is still part of every day here, from the slow buna ceremony to the cup poured for a guest.\n\nLENS roasts 100% Ethiopian Arabica in Addis Ababa, so the cup you pour tastes like the one served at home.",
+    ),
   }),
 } as const;
 
