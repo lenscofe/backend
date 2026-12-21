@@ -215,6 +215,80 @@
             },
             "maxItems": 6,
             "default": []
+          },
+          "bag": {
+            "type": "object",
+            "properties": {
+              "underLogo": {
+                "type": "string",
+                "maxLength": 20,
+                "default": ""
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 40,
+                "default": ""
+              },
+              "line1": {
+                "type": "string",
+                "maxLength": 50,
+                "default": ""
+              },
+              "line2": {
+                "type": "string",
+                "maxLength": 50,
+                "default": ""
+              },
+              "origin": {
+                "type": "string",
+                "maxLength": 30,
+                "default": ""
+              },
+              "grown": {
+                "type": "string",
+                "maxLength": 30,
+                "default": ""
+              },
+              "arabica": {
+                "type": "string",
+                "maxLength": 30,
+                "default": ""
+              },
+              "roasted": {
+                "type": "string",
+                "maxLength": 30,
+                "default": ""
+              },
+              "brewTitle": {
+                "type": "string",
+                "maxLength": 30,
+                "default": ""
+              },
+              "storage": {
+                "type": "string",
+                "maxLength": 80,
+                "default": ""
+              },
+              "roastedOn": {
+                "type": "string",
+                "maxLength": 20,
+                "default": ""
+              }
+            },
+            "default": {},
+            "required": [
+              "underLogo",
+              "name",
+              "line1",
+              "line2",
+              "origin",
+              "grown",
+              "arabica",
+              "roasted",
+              "brewTitle",
+              "storage",
+              "roastedOn"
+            ]
           }
         },
         "required": [
@@ -226,7 +300,8 @@
           "sweetness",
           "brewMethods",
           "brewGuide",
-          "gallery"
+          "gallery",
+          "bag"
         ]
       },
       "CatalogVariant": {
@@ -2978,6 +3053,17 @@
                     "maxLength": 30,
                     "default": "See this coffee"
                   },
+                  "stageWords": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "default": "Coffee Arabica"
+                  },
+                  "stageLine": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "default": "From the land of origin"
+                  },
                   "chapterStep": {
                     "type": "string",
                     "enum": [
@@ -3060,6 +3146,30 @@
                     "type": "string",
                     "maxLength": 80,
                     "default": ""
+                  },
+                  "chapterOrigin": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ],
+                    "default": "on"
+                  },
+                  "originEyebrow": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "default": "Origin"
+                  },
+                  "originTitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "default": "Where Arabica began"
+                  },
+                  "originText": {
+                    "type": "string",
+                    "maxLength": 800,
+                    "default": "Arabica coffee comes from the forests of Ethiopia. It is still part of every day here, from the slow buna ceremony to the cup poured for a guest.\n\nLENS roasts 100% Ethiopian Arabica in Addis Ababa, so the cup you pour tastes like the one served at home."
                   },
                   "design": {
                     "type": "object",
@@ -3180,6 +3290,8 @@
                   "productSlugs",
                   "productSlug",
                   "buttonLabel",
+                  "stageWords",
+                  "stageLine",
                   "chapterStep",
                   "chapterFacts",
                   "chapterStorm",
@@ -3193,6 +3305,10 @@
                   "brewWord3",
                   "brewLine3",
                   "lineupTitle",
+                  "chapterOrigin",
+                  "originEyebrow",
+                  "originTitle",
+                  "originText",
                   "design"
                 ]
               }
@@ -5697,6 +5813,79 @@
                         },
                         "maxItems": 6,
                         "default": []
+                      },
+                      "bag": {
+                        "type": "object",
+                        "properties": {
+                          "underLogo": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "default": ""
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 40,
+                            "default": ""
+                          },
+                          "line1": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "default": ""
+                          },
+                          "line2": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "default": ""
+                          },
+                          "origin": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "grown": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "arabica": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "roasted": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "brewTitle": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "storage": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "default": ""
+                          },
+                          "roastedOn": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "default": ""
+                          }
+                        },
+                        "required": [
+                          "underLogo",
+                          "name",
+                          "line1",
+                          "line2",
+                          "origin",
+                          "grown",
+                          "arabica",
+                          "roasted",
+                          "brewTitle",
+                          "storage",
+                          "roastedOn"
+                        ]
                       }
                     },
                     "required": [
@@ -6072,6 +6261,79 @@
                         },
                         "maxItems": 6,
                         "default": []
+                      },
+                      "bag": {
+                        "type": "object",
+                        "properties": {
+                          "underLogo": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "default": ""
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 40,
+                            "default": ""
+                          },
+                          "line1": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "default": ""
+                          },
+                          "line2": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "default": ""
+                          },
+                          "origin": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "grown": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "arabica": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "roasted": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "brewTitle": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "default": ""
+                          },
+                          "storage": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "default": ""
+                          },
+                          "roastedOn": {
+                            "type": "string",
+                            "maxLength": 20,
+                            "default": ""
+                          }
+                        },
+                        "required": [
+                          "underLogo",
+                          "name",
+                          "line1",
+                          "line2",
+                          "origin",
+                          "grown",
+                          "arabica",
+                          "roasted",
+                          "brewTitle",
+                          "storage",
+                          "roastedOn"
+                        ]
                       }
                     },
                     "required": [

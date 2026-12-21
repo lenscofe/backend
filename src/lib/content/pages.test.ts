@@ -55,6 +55,24 @@ describe("product details", () => {
   });
 });
 
+describe("bag text", () => {
+  it("is empty (the standard words) for a coffee saved before it existed", () => {
+    const { bag } = readProductDetails({ producer: "Hambela" });
+    expect(Object.values(bag).every((w) => w === "")).toBe(true);
+  });
+
+  it("keeps the words staff typed, trimmed, and the rest empty", () => {
+    const { bag } = productDetailsSchema.parse({ bag: { line1: " Single origin ", storage: "-" } });
+    expect(bag.line1).toBe("Single origin");
+    expect(bag.storage).toBe("-");
+    expect(bag.name).toBe("");
+  });
+
+  it("limits each line to what fits on the bag", () => {
+    expect(productDetailsSchema.safeParse({ bag: { line1: "x".repeat(51) } }).success).toBe(false);
+  });
+});
+
 describe("new section types", () => {
   it("features come with three starter cards", () => {
     expect(defaultSectionContent("features").items).toHaveLength(3);
